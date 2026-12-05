@@ -1,7 +1,6 @@
 { pkgs ? import <nixpkgs> { config.allowUnfree = true; } }:
 
 {
-  codex-bin = pkgs.callPackage ./pkgs/by-name/co/codex-bin/package.nix { };
   axolotl-launcher-bin = pkgs.callPackage ./pkgs/by-name/ax/axolotl-launcher-bin/package.nix { };
   deepseek-harness = pkgs.callPackage ./pkgs/by-name/de/deepseek-harness/package.nix { };
   deepseek-harness-git = pkgs.callPackage ./pkgs/by-name/de/deepseek-harness-git/package.nix { };
