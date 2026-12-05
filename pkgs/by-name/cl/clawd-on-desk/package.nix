@@ -42,7 +42,7 @@
 }:
 
 let
-  version = "1.6.0";
+  version = "1.7.0";
 in
 stdenv.mkDerivation {
   pname = "clawd-on-desk";
@@ -50,7 +50,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/rullerzhou-afk/clawd-on-desk/releases/download/v${version}/Clawd-on-Desk-${version}-amd64.deb";
-    hash = "sha256-loxj9s9/lCMDpCAFyR6REt1P4blyvreSaRkw1frcRJ0=";
+    hash = "sha256-gbRYEab0i+JYIf5ixB06K6+pSXIrLF7pn+kL2w2bTlw=";
   };
 
   nativeBuildInputs = [

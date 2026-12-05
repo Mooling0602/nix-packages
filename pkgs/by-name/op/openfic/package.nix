@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "0.13.0";
+  version = "0.14.0";
 
   # Upstream is an electron-builder distribution. The Python backend is not
   # shipped in the tarball: the desktop app downloads a python-build-standalone
@@ -21,7 +21,7 @@ let
 
     src = fetchurl {
       url = "https://github.com/syrizelink/OpenFic/releases/download/v${version}/OpenFic-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-Vo8kIjJjneiMb9sljLGQgBuAAXdLZgwCG1ncVQ6gzJc=";
+      hash = "sha256-ucedrnGY2sAlYH6pqUmzB9J+hJXQk/OKJ7+DjmYXEjg=";
     };
 
     sourceRoot = "OpenFic-${version}-linux-x64";

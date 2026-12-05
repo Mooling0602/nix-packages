@@ -17,11 +17,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "elyterminal";
-  version = "0.2.4";
+  version = "0.2.8";
 
   src = fetchurl {
     url = "https://github.com/ELY-Open-Source/ELYTerminal/releases/download/v${finalAttrs.version}/elyterminal_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-6B52t1swewKmb7zF4gQCi38hvcJkNpGK6pV9npE8QlI=";
+    hash = "sha256-YCL9JPIX+Lf14T7Qegvjtcq5ZY4cx/Zk6V6/wKFX1cQ=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook makeWrapper zstd ];

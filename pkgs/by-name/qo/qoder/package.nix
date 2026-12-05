@@ -45,7 +45,7 @@
 }:
 
 let
-  version = "0.5.11";
+  version = "0.6.2";
 in
 stdenv.mkDerivation {
   pname = "qoder";
@@ -56,7 +56,7 @@ stdenv.mkDerivation {
   # IDE lives in the separate `qoder-ide` package.
   src = fetchurl {
     url = "https://download.qoder.com/qoder-app/releases/${version}/Qoder-linux-amd64.deb";
-    hash = "sha256-sWvB5ixafCyO+tb0sXiXgFKA8HvNHZcxKSYaD7QpNrs=";
+    hash = "sha256-Kftr66/ZoGiO+IZ+SRhKjNURiETgLb0QIIJDEOYdaBI=";
   };
 
   nativeBuildInputs = [
