@@ -101,8 +101,18 @@ let
         "$out/share/applications/axolotl-launcher.desktop"
       substituteInPlace "$out/share/applications/axolotl-launcher.desktop" \
         --replace-fail 'Exec="Axolotl Launcher"' 'Exec=axolotl-launcher' \
-        --replace-fail 'Icon=Axolotl Launcher' 'Icon=axolotl-launcher' \
-        --replace-fail 'StartupWMClass="Axolotl Launcher"' 'StartupWMClass=axolotl-launcher'
+        --replace-fail 'Icon=Axolotl Launcher' 'Icon=axolotl-launcher'
+      # StartupWMClass dropped its quotes in 1.11.3 (`StartupWMClass=Axolotl
+      # Launcher` instead of `StartupWMClass="Axolotl Launcher"`), so rewrite the
+      # whole line instead of matching one spelling. The grep keeps a vanished
+      # key a build failure rather than a silent no-op.
+      sed -i -E 's/^StartupWMClass=.*$/StartupWMClass=axolotl-launcher/' \
+        "$out/share/applications/axolotl-launcher.desktop"
+      grep -qx 'StartupWMClass=axolotl-launcher' \
+        "$out/share/applications/axolotl-launcher.desktop" || {
+        echo "axolotl-launcher.desktop has no StartupWMClass line" >&2
+        exit 1
+      }
       install -Dm644 usr/share/icons/hicolor/128x128/apps/Axolotl\ Launcher.png \
         "$out/share/icons/hicolor/128x128/apps/axolotl-launcher.png"
       install -Dm644 "usr/share/icons/hicolor/256x256@2/apps/Axolotl Launcher.png" \
