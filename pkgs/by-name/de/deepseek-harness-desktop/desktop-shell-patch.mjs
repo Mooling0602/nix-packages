@@ -46,7 +46,7 @@
  *      terminal signals through graceful shutdown and isolates the Host.
  *
  * Each patch replaces one exact anchor that was verified to occur exactly once
- * in the 0.2.2-rc.2 bundle. When an upstream bump moves the code, the count
+ * in the 0.2.3-alpha.3 bundle. When an upstream bump moves the code, the count
  * check fails this build and names the patch, instead of shipping a silently
  * half-patched shell. The rewritten bundle is syntax-checked as an ES module
  * before the script exits.
@@ -154,14 +154,14 @@ const patches = [
   {
     name: "host-process-detached",
     why: "give the Host its own process group so terminal signals belong to the shell alone",
-    anchor: "\t\t], {\n\t\t\tcwd: this.projectDir,\n\t\t\tenv: desktopNodeEnvironment(this.node, void 0, this.environment),",
+    anchor: "\t\t], {\n\t\t\tcwd: this.projectDir,\n\t\t\tenv: desktopNodeEnvironment(this.node, void 0, environment),",
     replacement:
       "\t\t], {\n"
       + "\t\t\t// [dsh-desktop] Terminal signals belong to the shell; the Host shuts down through\n"
       + "\t\t\t// IPC (Moraxyc/deepseek-harness.nix desktop-signal-shutdown.patch, commit c9999f4).\n"
       + "\t\t\tdetached: process.platform === \"linux\",\n"
       + "\t\t\tcwd: this.projectDir,\n"
-      + "\t\t\tenv: desktopNodeEnvironment(this.node, void 0, this.environment),",
+      + "\t\t\tenv: desktopNodeEnvironment(this.node, void 0, environment),",
   },
 ]
 

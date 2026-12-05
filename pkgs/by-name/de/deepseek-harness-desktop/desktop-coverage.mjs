@@ -26,6 +26,48 @@ import { dirname, join, relative } from "node:path"
  */
 const SPECIFIER = /(?:from|require|import)\s*\(?\s*["\x27]([^"\x27]+)["\x27]/gu
 
+/**
+ * Blank comments and string literals before the specifier scan runs, so prose
+ * that quotes an import statement cannot produce a phantom specifier. The
+ * first offender was main.js's inlined yaml sources, whose JSDoc carries
+ * `* import { Composer, Parser } from 'yaml'`: the import is documentation for
+ * code tsdown bundled, and no `yaml` module ships or is needed. Strings are
+ * blanked for the same reason -- a code generator that emits `import "x"` is
+ * not an import of this bundle. Two known limits, both accepted because the
+ * guard is a necessary, not sufficient, check: a `//` or `/*` sequence inside
+ * a regular-expression literal is read as a comment start, and a template
+ * literal is blanked whole, so an import inside one of its `${...}`
+ * interpolations goes undetected.
+ */
+function codeOnly(text) {
+  const blanked = Array.from(text)
+  const blank = (from, to) => {
+    for (let i = from; i < to; i++) blanked[i] = text[i] === "\n" ? "\n" : " "
+  }
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    const d = text[i + 1]
+    if (c === "/" && d === "/") {
+      const end = text.indexOf("\n", i + 2)
+      blank(i, end === -1 ? text.length : end)
+      i = end === -1 ? text.length : end
+    } else if (c === "/" && d === "*") {
+      const end = text.indexOf("*/", i + 2)
+      blank(i, end === -1 ? text.length : end + 2)
+      i = end === -1 ? text.length : end + 2
+    } else if (c === "\"" || c === "'" || c === "`") {
+      let end = i + 1
+      while (end < text.length && text[end] !== c) end += text[end] === "\\" ? 2 : 1
+      blank(i, end + 1)
+      i = end + 1
+    } else {
+      i += 1
+    }
+  }
+  return blanked.join("")
+}
+
 /** Specifiers main.js probes inside a try/catch, so they may stay unresolved. */
 const OPTIONAL = new Set(["node-addon-require-builtin"])
 
@@ -62,7 +104,7 @@ function checkApplication(root) {
   let scanned = 0
   for (const file of shippedSources(root)) {
     scanned += 1
-    const body = readFileSync(file, "utf8")
+    const body = codeOnly(readFileSync(file, "utf8"))
     const seen = new Set()
     for (const match of body.matchAll(SPECIFIER)) {
       const specifier = match[1]

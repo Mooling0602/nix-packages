@@ -118,9 +118,10 @@ let
     "@deepseek-ai/dsh-client-ui-sidebar-browser"
     "@deepseek-ai/dsh-client-ui-theme"
     "@deepseek-ai/dsh-deepseek-account"
+    "@deepseek-ai/dsh-error"
     "@deepseek-ai/dsh-home-paths"
     "@deepseek-ai/node-addon-system"
-    # The four below are devDependencies upstream, but the shipped shell imports
+    # The five below are devDependencies upstream, but the shipped shell imports
     # them from lib/types/*.js: electron-builder inlines that directory, so
     # upstream can leave them out of `dependencies` and still ship a working
     # app. Here nothing inlines them, so they are runtime modules and belong in
@@ -129,6 +130,7 @@ let
     "@deepseek-ai/dsh-official-bundles"
     "@deepseek-ai/dsh-plugin-manager"
     "@deepseek-ai/dsh-util-file-drag"
+    "@deepseek-ai/dsh-util-values"
   ];
 
   # Host direct dependencies, resolved by bare name at startup. Linked rather
@@ -142,12 +144,14 @@ let
     "dsh-deepseek-account"
     "dsh-home-paths"
     "dsh-host-webserver"
+    "dsh-host-authentication-desktop"
     "dsh-jobs"
     # Upstream added this to apps/desktop-host's dependencies. The Host loads it
     # by bare name, so without a link here the lookup fails at startup; the
     # coverage guard checks that link.
     "dsh-plugin-manager"
     "dsh-schedule"
+    "dsh-shared-texture"
     "dsh-skill-office"
     "dsh-tool-workspace-dependencies"
     "dsh-workspace"
