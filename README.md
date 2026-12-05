@@ -37,7 +37,6 @@ Mooling0602's [NUR](https://github.com/nix-community/NUR) repository. May includ
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | GPU-rendered terminal built with GPUI and Ely, from the official `.deb` (MIT, x86_64-linux only) |
 | [`niri-input-portal`](pkgs/by-name/ni/niri-input-portal/README.md) | xdg-desktop-portal InputCapture backend that lets Deskflow-style keyboard/mouse sharing software push this machine's input and clipboard to another computer under niri, built from source (MIT, Linux) |
 | [`openfic`](pkgs/by-name/op/openfic/README.md) | OpenFic, an AI-native writing tool for fiction authors, from the official tar.gz release (Apache-2.0, x86_64-linux only) |
-| [`openfic-git`](pkgs/by-name/op/openfic-git/README.md) | OpenFic desktop built from upstream `main` with nixpkgs Electron, no FHS sandbox (Apache-2.0, x86_64-linux, requires nix-ld) |
 | [`pebble-mail`](pkgs/by-name/pe/pebble-mail/README.md) | Pebble, a local-first desktop email client built with Rust, Tauri, and React, from the official `.deb` (AGPL-3.0, x86_64-linux only) |
 | [`qoder`](pkgs/by-name/qo/qoder/README.md) | Qoder, an agent workbench for human and AI software teams, from the official `.deb` (unfree, x86_64-linux only) |
 | [`qoder-ide`](pkgs/by-name/qo/qoder-ide/README.md) | Qoder IDE, Agentic IDE for Real Software (unfree, x86_64-linux only) |

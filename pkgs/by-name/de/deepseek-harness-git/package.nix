@@ -28,8 +28,7 @@ let
   # Upstream maintains pnpm-lock.yaml with the `packageManager` pin from the
   # root package.json (currently pnpm@${versionData.pnpmVersion}). nixpkgs
   # pnpm 11.22 changed offline / supply-chain behaviour in ways that reject
-  # these lockfiles, so run the exact pinned pnpm through nixpkgs nodejs
-  # (same approach as openfic-git).
+  # these lockfiles, so run the exact pinned pnpm through nixpkgs nodejs.
   pnpm' = stdenv.mkDerivation {
     pname = "pnpm-for-deepseek-harness";
     version = versionData.pnpmVersion;
