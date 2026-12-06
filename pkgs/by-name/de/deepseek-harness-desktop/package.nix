@@ -150,6 +150,7 @@ let
     # by bare name, so without a link here the lookup fails at startup; the
     # coverage guard checks that link.
     "dsh-plugin-manager"
+    "dsh-remote-config"
     "dsh-schedule"
     "dsh-shared-texture"
     "dsh-skill-office"
