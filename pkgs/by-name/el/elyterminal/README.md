@@ -4,7 +4,7 @@
 
 [ELYTerminal](https://github.com/ELY-Open-Source/ELYTerminal) is a GPU-rendered terminal built with GPUI and Ely. This package repackages the official Linux x86_64 `.deb` release, including its desktop entry, icon, and manual page.
 
-Current version: 0.2.8.
+Current version: 0.2.9.
 
 ```sh
 nix run github:Mooling0602/nix-packages#elyterminal
