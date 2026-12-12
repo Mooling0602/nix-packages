@@ -125,7 +125,7 @@
 #  5. sharp's native addon cannot run the libvips it ships with, so the package
 #     substitutes a dynamically linked one. The addon
 #     (node_modules/.pnpm/@img+sharp-linux-x64@*/.../sharp-linux-x64-<v>.node)
-#     requires a prebuilt libvips-cpp.so.8.18.3 that statically embeds its own
+#     requires a prebuilt libvips-cpp.so.8.18.7 that statically embeds its own
 #     glib: it exports 1791 g_* symbols and has no libglib-2.0.so.0 in its
 #     DT_NEEDED. Electron on Linux links a dynamically linked glib, and the
 #     addon's own seven glib references (g_object_ref, g_object_unref,
@@ -160,22 +160,11 @@
 #     where the prebuilt libvips exits 139.
 #
 #     The addon's DT_NEEDED fixes the name this package must provide and nothing
-#     about the library behind it, so the substitute is the vips the package
-#     already links -- whichever nixpkgs the consumer passes, which is 8.18.6 on
-#     nixos-unstable where the addon asks for 8.18.3. That is safe because
-#     libvips keeps ABI within a stable series and expresses it in its soname.
-#     The ABI name is libvips-cpp.so.42, identical in both builds, and the
-#     upstream patch version is the last field of the versioned file, 42.20.3 for
-#     8.18.3 against 42.20.6 for 8.18.6, i.e. a libtool revision change, which by
-#     definition carries no interface change. Measured on those two builds: the
-#     C++ binding exports the same 564 symbols with identical sizes, the C API the
-#     same 1712, and abidiff reports no change. sharpLibvips still refuses any
-#     other major.minor series, so a vips bump to 8.19 or 9.x fails the build in
-#     a place that names both versions instead of segfaulting the app. The
-#     sibling flake pins vips 8.18.3 from a stable input instead, for an
-#     exact-version match; that is rejected here because this repository
-#     publishes to NUR consumers who bring their own nixpkgs, and the series
-#     guard is what makes that safe.
+#     about the library behind it. package.nix pins the substitute's source to
+#     8.18.7, while building it with the consumer's nixpkgs dependencies. The
+#     series guard refuses a mismatch if sharp changes its bundled libvips; in
+#     that case update the pin and repeat the Electron raster probe. A newer
+#     consumer nixpkgs may also require changes to the vips build expression.
 #
 #     Two alternatives were tried and rejected. Localizing the prebuilt libvips'
 #     glib symbols removes the interposition but not the crash: the addon's own

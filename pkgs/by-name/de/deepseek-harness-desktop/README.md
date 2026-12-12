@@ -290,7 +290,9 @@ resolve it by absolute path and none searches.
 
 ## Versions are derived, not restated
 
-Nothing in this package hardcodes an upstream version. `version` and
+The desktop package pins libvips 8.18.7 for sharp, independently of the
+consumer's nixpkgs. The build checks that it remains in the addon's series.
+The application `version` and
 `pnpmVersion` come from
 [`../deepseek-harness-git/hashes.json`](../deepseek-harness-git/hashes.json),
 and two further release facts are **read out of the tree the build assembled**:

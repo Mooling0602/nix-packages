@@ -21,6 +21,7 @@
 , callPackage
 , bubblewrap
 , electron_44
+, fetchFromGitHub
 , nodejs_24
 , patchelf
 , python312
@@ -210,11 +211,21 @@ let
     '';
   };
 
-  # pkgs.vips' default output is bin, so read the out output, which is where
-  # libvips-cpp lives. It comes from whichever nixpkgs the consumer passes, and
-  # sharpLibvips below is what makes that safe: note 5 in desktop.nix records why
-  # the addon's own DT_NEEDED name does not pin a version.
-  vipsLib = lib.getLib vips;
+  # Keep the substitute in the series used by sharp, even when the consumer's
+  # nixpkgs advances. Build it with the consumer's dependencies; the guard
+  # below still detects a sharp update that changes the required series.
+  sharpVips = vips.overrideAttrs (old: {
+    version = "8.18.7";
+    src = fetchFromGitHub {
+      owner = "libvips";
+      repo = "libvips";
+      tag = "v8.18.7";
+      hash = "sha256-6fTHAWHcOt0qhZO6xN2CEKO/5W3MEekc6rlbWUyZbeM=";
+      postFetch = ''rm -r $out/test/test-suite/images/'';
+    };
+    mesonFlags = builtins.filter (flag: flag != "-Ddeprecated=true") old.mesonFlags;
+  });
+  vipsLib = lib.getLib sharpVips;
 
   # sharp's native addon crashes with the libvips it ships with (note 5 in
   # desktop.nix), so this stages a substitute under the exact name the addon asks
@@ -260,9 +271,9 @@ let
       # first raster operation.
       addon_series="''${soname#libvips-cpp.so.}"
       addon_series="''${addon_series%.*}"
-      vips_series="${lib.versions.majorMinor vips.version}"
+      vips_series="${lib.versions.majorMinor sharpVips.version}"
       if [ "$addon_series" != "$vips_series" ]; then
-        echo "desktop: sharp's addon requires $soname (series $addon_series), but this package links vips ${vips.version} (series $vips_series)" >&2
+        echo "desktop: sharp's addon requires $soname (series $addon_series), but this package links vips ${sharpVips.version} (series $vips_series)" >&2
         echo "desktop: the substitute must be the same upstream stable series as the libvips that prebuilt addon was linked against; move vips to the addon's series, then re-run this build and its sharp probe (note 5 in desktop.nix)" >&2
         exit 1
       fi

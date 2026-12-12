@@ -228,7 +228,8 @@ resources/icon.png                          窗口/任务栏图标
 
 ## 版本靠推导，而非复述
 
-本包不硬编码任何上游版本。`version` 与 `pnpmVersion` 来自
+桌面包为 sharp 固定 libvips 8.18.7，不受使用者的 nixpkgs 版本影响；构建时会
+检查它与插件的版本系列是否一致。应用的 `version` 与 `pnpmVersion` 来自
 [`../deepseek-harness-git/hashes.json`](../deepseek-harness-git/hashes.json)，
 另外两项发布信息则**从本次构建装配出的目录树中读出**：
 
