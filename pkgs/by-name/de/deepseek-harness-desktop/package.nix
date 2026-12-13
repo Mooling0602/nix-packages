@@ -16,7 +16,9 @@
 # details (each verified against the unmodified upstream application) and the
 # patches (desktop-shell-patch.mjs, desktop-window-glass.mjs and
 # desktop-menu-locale.mjs). desktop-cua-linux.mjs assembles a Desktop-only CUA
-# bundle. The Linux backend supplies the shared CUA compatibility patches.
+# bundle, and desktop-runtime-anchor.mjs turns the copied CLI manifest into the
+# packed installation's, so the on-demand official bundles resolve. The Linux
+# backend supplies the shared CUA compatibility patches.
 {
   lib
 , callPackage
@@ -334,7 +336,10 @@ callPackage ./desktop.nix {
   # Electron will report. The Inspector guard reads the Worker spawn site back
   # out of the shipped runtime and probes it under this build's Electron (see
   # deepseek-harness-git's installPhase patch): failing developer mode is not
-  # something a version bump would ever surface on its own.
+  # something a version bump would ever surface on its own. The anchor script
+  # fails it when the bundled installation stops offering the on-demand official
+  # bundles at their registry targets, which a plugin page would otherwise report
+  # as "requires its complete workspace checkout".
   coverageScript = ./desktop-coverage.mjs;
   descriptorScript = ./desktop-runtime-json.mjs;
   shellPatchScript = ./desktop-shell-patch.mjs;
@@ -343,8 +348,10 @@ callPackage ./desktop.nix {
   identityScript = ./desktop-identity.mjs;
   inspectorWorkerScript = ./desktop-inspector-worker.mjs;
   pnpmEntryScript = ./desktop-runtime-pnpm.mjs;
+  anchorManifestScript = ./desktop-runtime-anchor.mjs;
   hostManifest = "${outPath}/apps/desktop-host/package.json";
   protocolSource = "${outPath}/apps/desktop/src/host-protocol.ts";
+  dshTree = outPath;
   python = pythonEnv;
   pythonVersion = python312.version;
   inherit pythonPackages;

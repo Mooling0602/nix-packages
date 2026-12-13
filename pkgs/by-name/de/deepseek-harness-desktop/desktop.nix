@@ -211,8 +211,9 @@
   # script (four Linux behaviours applied to the bundled main process), the
   # window glass patch (two more, on the same file), the menu-locale patch
   # (three more, also there), the coverage guard scripts, the Host manifest
-  # whose dependencies must all be linked, and the source file declaring the
-  # lifecycle protocol generation.
+  # whose dependencies must all be linked, the source file declaring the
+  # lifecycle protocol generation, and the anchor script with the DSH tree whose
+  # plugin manager it asks about the bundled installation.
 , shellPatchScript
 , windowGlassScript
 , menuLocaleScript
@@ -221,8 +222,10 @@
 , identityScript
 , inspectorWorkerScript
 , pnpmEntryScript
+, anchorManifestScript
 , hostManifest
 , protocolSource
+, dshTree
 
   # apps/desktop, the Electron shell (lib/, renderer/, resources/).
 , appRoot
@@ -520,6 +523,20 @@ stdenvNoCC.mkDerivation {
     #     it fails the build and names the package.
     ${nodejs}/bin/node ${coverageScript} app "$app"
     ${nodejs}/bin/node ${coverageScript} host "$app/dsh" ${hostManifest}
+
+    # 3d. The bundled runtime is a copy of apps/cli, not the packed installation
+    #     upstream's prepare-dsh.ts assembles with pnpm, so its manifest still
+    #     declares workspace: ranges. The plugin manager reads exactly that
+    #     marker to decide an installation is a source checkout, then requires a
+    #     repository root this tree does not have, which made listing either
+    #     on-demand official bundle (the Claude Code and Codex subagents) fail
+    #     with "requires its complete workspace checkout". Rewriting the ranges
+    #     the way pnpm pack does puts the anchor on the registry path, so those
+    #     bundles install at the runtime's own version; the script then asks the
+    #     installation's own officialBundleInstallTarget() for each one, so a
+    #     future change on either side fails this build. See
+    #     desktop-runtime-anchor.mjs.
+    ${nodejs}/bin/node ${anchorManifestScript} "$app/dsh" ${dshTree}
 
     # 4. Loosely-packed resources read through process.resourcesPath.
     cp ${appRoot}/resources/icon.png "$resources/icon.png"
