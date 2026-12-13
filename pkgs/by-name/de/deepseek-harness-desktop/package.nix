@@ -15,7 +15,8 @@
 # new here; desktop.nix documents the on-disk layout, the five load-bearing
 # details (each verified against the unmodified upstream application) and the
 # patches (desktop-shell-patch.mjs, desktop-window-glass.mjs and
-# desktop-menu-locale.mjs).
+# desktop-menu-locale.mjs). desktop-cua-linux.mjs assembles a Desktop-only CUA
+# bundle. The Linux backend supplies the shared CUA compatibility patches.
 {
   lib
 , callPackage
@@ -25,8 +26,10 @@
 , nodejs_24
 , patchelf
 , python312
+, runCommand
 , stdenvNoCC
 , vips
+, cuaLinuxSource ? null # Optional local checkout for testing an unpublished backend.
 }:
 
 let
@@ -44,6 +47,28 @@ let
   # deepseek-harness-git installs the repository tree under $out/lib/<pname>,
   # not at the store root (see its installPhase).
   outPath = "${dsh}/lib/deepseek-harness-git";
+
+  # Import the backend's own package expression without import-from-derivation.
+  # The provider must come from the same DSH tree as the Desktop Host.
+  cuaLinuxSrc = if cuaLinuxSource != null then cuaLinuxSource else builtins.fetchTarball {
+    url = "https://codeload.github.com/Mooling0602/dsh-cua-linux/tar.gz/35c3d68335a99ac8fbb499bb83a55ea882524374";
+    sha256 = "sha256-2tigRQvkjTrPFPphNvOciR92XNvGxJBT6Q96JGkJzEg=";
+  };
+  # Share one patched instance between the Linux provider and the official
+  # ui-cua plugin. Keep relative pnpm links in their original store tree.
+  cuaShared = runCommand "desktop-cua-${version}" { } ''
+    src=${outPath}/packages/experimental/cua
+    mkdir -p "$out"
+    cp -r "$src"/{lib,locale,assets,package.json} "$out/"
+    chmod -R u+w "$out/lib"
+    ln -s "$src/node_modules" "$out/node_modules"
+    ln -s "$src/src" "$out/src"
+    # Keep sibling imports available when cuaLinuxSource is a local path.
+    ${nodejs_24}/bin/node ${cuaLinuxSrc + "/compat"}/apply.mjs "$out"
+  '';
+  cuaLinux = callPackage (cuaLinuxSrc + "/default.nix") {
+    provider = cuaShared;
+  };
 
   # release.nodeVersion and release.hostProtocolVersion are deliberately not
   # written down here. Both describe the tree the build assembles -- what the
@@ -173,7 +198,9 @@ let
     installPhase = ''
       runHook preInstall
       mkdir -p "$out/node_modules/@deepseek-ai"
-      ln -s ${outPath}/apps/cli          "$out/node_modules/@deepseek-ai/dsh"
+      # Give only Desktop its own installation anchor and CUA bundle.
+      ${nodejs_24}/bin/node --expose-internals ${./desktop-cua-linux.mjs} \
+        ${outPath}/apps/cli ${cuaLinux} "$out/node_modules/@deepseek-ai/dsh"
       ln -s ${outPath}/apps/web          "$out/node_modules/@deepseek-ai/dsh-web-frontend"
       ln -s ${outPath}/apps/desktop-host "$out/node_modules/@deepseek-ai/dsh-desktop-host"
       for name in ${lib.concatStringsSep " " hostDependencies}; do

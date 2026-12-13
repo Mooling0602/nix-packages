@@ -25,8 +25,8 @@ already-built application from `deepseek-harness-git` (the same `lib/`,
 `renderer/` and workspace packages upstream's build produces), pairs it with
 nixpkgs' Electron, and writes the resource tree that
 `app.getAppPath()`/`process.resourcesPath` expect. No upstream source file is
-touched and nothing is recompiled: the only file rewritten is the bundled main
-process `resources/app/lib/main.js`, which receives the minimal Linux patches
+touched and nothing is recompiled. In addition to a Desktop-only Computer use
+bundle overlay, the bundled main process `resources/app/lib/main.js` receives Linux patches
 applied at install time: four shell behaviours from `desktop-shell-patch.mjs`,
 two window-glass patches from `desktop-window-glass.mjs` and three menu-locale
 patches from `desktop-menu-locale.mjs` (see below).
@@ -34,6 +34,37 @@ patches from `desktop-menu-locale.mjs` (see below).
 The result behaves like the official desktop build: it starts a local dsh
 server, opens the desktop window, and reads the same skill, pnpm and
 primary-runtime payloads from `resources/runtime/`.
+
+## Computer use on Linux (experimental)
+
+The optional **Computer use** bundle includes
+[`cua-linux`](https://github.com/Mooling0602/dsh-cua-linux) after the Windows
+backend. Only Desktop gets this component; neither CLI package nor your profile
+is modified. The package does not enable the bundle for you.
+
+The Linux backend uses DSH's native `installCua` registration, per-application
+consent and `cua_run_code` (raw `cua` in the PTC preset). It uses AT-SPI over
+the desktop accessibility bus on Wayland or X11. It can enumerate running
+apps, read approved windows and their accessibility trees, invoke controls
+and edit text. The default 0.3.0 pin also adds application icons and verified
+single-window capture where the desktop can attest a PID and a unique window
+ID (first optional adapter: Umbriel). Apps without an AT-SPI tree, or whose
+frames expose no readable child, appear as visual window handles: screenshot
+and coordinate clicks work, element operations are refused, and a fresh
+screenshot is required before each point click. `DSH_CUA_CAPTURE=portal`
+explicitly selects a cross-desktop, read-only
+picker instead. It cannot attest the owner, so choosing the wrong window can
+share other content. There is no automatic fallback. `DSH_CUA_CAPTURE=off`
+disables capture. Real-desktop pointer and keyboard input stay off until
+**Allow requests to use the system mouse and keyboard** is enabled in
+Preferences.
+
+To test an unpublished backend, pass `cuaLinuxSource = /absolute/path/to/dsh-cua-linux;`
+to this package.
+
+During packaging, the Linux backend's `compat/apply.mjs` patches a Desktop-only copy of `@deepseek-ai/dsh-cua` shared by the Linux provider and `ui-cua`. The permission page reports AT-SPI and single-window capture availability, not permanent screen-recording permission.
+
+On the real desktop, pass `typeText(text, { useSystemInput: true })` on every call. Only printable ASCII is supported, and the usual system input approval still applies. On the virtual screen, use `typeText(text)` without the option.
 
 ## Desktop integration (Linux)
 
