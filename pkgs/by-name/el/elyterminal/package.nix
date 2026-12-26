@@ -24,8 +24,16 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-NA81NT9c4CahS130HIuT6qBCJUzScPceygku7AZZ9HA=";
   };
 
-  nativeBuildInputs = [ autoPatchelfHook makeWrapper zstd ];
-  buildInputs = [ libxkbcommon libxcb stdenv.cc.cc.lib ];
+  nativeBuildInputs = [
+    autoPatchelfHook
+    makeWrapper
+    zstd
+  ];
+  buildInputs = [
+    libxkbcommon
+    libxcb
+    stdenv.cc.cc.lib
+  ];
 
   unpackPhase = ''
     runHook preUnpack
@@ -39,8 +47,20 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm755 usr/bin/elyterminal "$out/bin/elyterminal"
     cp -r usr/share "$out/share"
     wrapProgram "$out/bin/elyterminal" \
-      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland libGL vulkan-loader ]}" \
-      --suffix PATH : "${lib.makeBinPath [ git curl xdg-utils ]}"
+      --prefix LD_LIBRARY_PATH : "${
+        lib.makeLibraryPath [
+          wayland
+          libGL
+          vulkan-loader
+        ]
+      }" \
+      --suffix PATH : "${
+        lib.makeBinPath [
+          git
+          curl
+          xdg-utils
+        ]
+      }"
     runHook postInstall
   '';
 

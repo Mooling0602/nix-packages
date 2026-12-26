@@ -28,7 +28,7 @@ Mooling0602 的 [NUR](https://github.com/nix-community/NUR) 软件仓库，由 �
 ## 软件包列表
 
 | 软件包 | 描述 |
-|---------|-------------|
+| --- | --- |
 | [`axolotl-launcher-bin`](pkgs/by-name/ax/axolotl-launcher-bin/README.md) | Axolotl Launcher，一款基于 Modrinth 生态构建的自由跨平台 Minecraft 启动器，来自官方 `.deb`（GPL-3.0，仅 x86_64-linux） |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | 桌面伴侣宠物，能实时响应 AI 编程助手会话（仅 x86_64-linux） |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | 基于 GPUI 和 Ely 的 GPU 渲染终端，来自官方 `.deb`（MIT，仅 x86_64-linux） |

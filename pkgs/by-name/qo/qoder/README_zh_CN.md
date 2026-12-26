@@ -22,7 +22,7 @@ Electron 的 Wayland 模式相关参数会被应用忽略，并回退回 X11，�
 
 上游发布新版本后，更新 `package.nix` 中的 `version` 和 `hash`。下载直链格式为：
 
-```
+```text
 https://download.qoder.com/qoder-app/releases/<version>/Qoder-linux-amd64.deb
 ```
 

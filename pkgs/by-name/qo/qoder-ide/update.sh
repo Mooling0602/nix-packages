@@ -36,7 +36,7 @@ latest_version_from_changelog() {
     return 1
   fi
 
-  version="$(tr -d '\\' < "$page" \
+  version="$(tr -d "\\\\" < "$page" \
     | sed 's/{"id":"/\n/g' \
     | grep -F '"type":"ide"' \
     | sed -n 's/.*"tag_name":"\([^"]*\)".*"published_at":"\([^"]*\)".*/\2 \1/p' \

@@ -30,7 +30,7 @@ wait for this package to be updated, or open an Issue to request it.
 When upstream releases a new version, update the `version` and `hash` in
 `package.nix`. The direct download URL is:
 
-```
+```text
 https://download.qoder.com/qoder-app/releases/<version>/Qoder-linux-amd64.deb
 ```
 

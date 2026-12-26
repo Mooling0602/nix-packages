@@ -1,4 +1,6 @@
-{ pkgs ? import <nixpkgs> { config.allowUnfree = true; } }:
+{
+  pkgs ? import <nixpkgs> { config.allowUnfree = true; },
+}:
 
 {
   axolotl-launcher-bin = pkgs.callPackage ./pkgs/by-name/ax/axolotl-launcher-bin/package.nix { };

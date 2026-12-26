@@ -8,15 +8,20 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
   };
 
-  outputs = { self, nixpkgs }: let
-    forAllSystems = nixpkgs.lib.genAttrs nixpkgs.lib.platforms.unix;
-    pkgsFor = system: import nixpkgs { 
-      inherit system; 
-      config.allowUnfree = true;
-    };
-  in {
-    packages = forAllSystems (system: import self { pkgs = pkgsFor system; });
+  outputs =
+    { self, nixpkgs }:
+    let
+      forAllSystems = nixpkgs.lib.genAttrs nixpkgs.lib.platforms.unix;
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+    in
+    {
+      packages = forAllSystems (system: import self { pkgs = pkgsFor system; });
 
-    legacyPackages = forAllSystems (system: import self { pkgs = pkgsFor system; });
-  };
+      legacyPackages = forAllSystems (system: import self { pkgs = pkgsFor system; });
+    };
 }

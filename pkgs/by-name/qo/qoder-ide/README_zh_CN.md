@@ -14,7 +14,7 @@ CLI 桥接位于 `$out/share/qoder-ide/bin/qoder`。
 
 上游发布新版本后，更新 `package.nix` 中的 `version` 和 `hash`。下载直链格式为：
 
-```
+```text
 https://download.qoder.com/release/<version>/qoder-ide_amd64.deb
 ```
 

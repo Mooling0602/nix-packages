@@ -140,62 +140,60 @@ buildFHSEnv {
   # the helper binaries oshi (lspci) and LWJGL 2.x (xrandr) shell out to.
   # zlib/expat/freetype/fontconfig are here for the *downloaded* JREs and
   # native payloads, which resolve sonames through the ldconfig cache.
-  targetPkgs =
-    pkgs:
-    [
-      # Launcher GUI
-      webkitgtk_4_1
-      gtk3
-      libsoup_3
-      glib
-      glib-networking # GIO GnuTLS backend (libsoup3 TLS)
-      gdk-pixbuf
-      cairo
-      pango
-      harfbuzz
-      fontconfig
-      freetype
-      dbus
-      libayatana-appindicator # dlopened for the tray icon
-      libGL
-      gst_all_1.gstreamer # WebKit media playback
-      gst_all_1.gst-plugins-base
-      gst_all_1.gst-plugins-good
-      gst_all_1.gst-plugins-bad
-      dconf # GSettings backend for GTK
-      bubblewrap # WebKit's own renderer sandbox
-      zlib
-      expat
-      libdrm
-      libxkbcommon
+  targetPkgs = pkgs: [
+    # Launcher GUI
+    webkitgtk_4_1
+    gtk3
+    libsoup_3
+    glib
+    glib-networking # GIO GnuTLS backend (libsoup3 TLS)
+    gdk-pixbuf
+    cairo
+    pango
+    harfbuzz
+    fontconfig
+    freetype
+    dbus
+    libayatana-appindicator # dlopened for the tray icon
+    libGL
+    gst_all_1.gstreamer # WebKit media playback
+    gst_all_1.gst-plugins-base
+    gst_all_1.gst-plugins-good
+    gst_all_1.gst-plugins-bad
+    dconf # GSettings backend for GTK
+    bubblewrap # WebKit's own renderer sandbox
+    zlib
+    expat
+    libdrm
+    libxkbcommon
 
-      # Minecraft runtime
-      alsa-lib
-      flite # narrator (1.20+)
-      gamemode.lib
-      glfw3-minecraft
-      libdecor
-      libjack2
-      libpulseaudio
-      pipewire
-      openal
-      udev # oshi
-      libusb1 # controllers
-      vulkan-loader # VulkanMod's lwjgl
-      wayland
-      libx11
-      libxcursor
-      libxext
-      libxi # AWT/Swing in downloaded JREs & OptiFine installer
-      libxrandr
-      libxrender
-      libxtst
-      libxxf86vm
-      pciutils # oshi runs lspci
-      xrandr # LWJGL [2.9.2, 3)
+    # Minecraft runtime
+    alsa-lib
+    flite # narrator (1.20+)
+    gamemode.lib
+    glfw3-minecraft
+    libdecor
+    libjack2
+    libpulseaudio
+    pipewire
+    openal
+    udev # oshi
+    libusb1 # controllers
+    vulkan-loader # VulkanMod's lwjgl
+    wayland
+    libx11
+    libxcursor
+    libxext
+    libxi # AWT/Swing in downloaded JREs & OptiFine installer
+    libxrandr
+    libxrender
+    libxtst
+    libxxf86vm
+    pciutils # oshi runs lspci
+    xrandr # LWJGL [2.9.2, 3)
 
-      jdk21
-    ];
+    jdk21
+  ];
 
   profile = ''
     # GIO modules (glib-networking TLS, dconf GSettings backend) live in

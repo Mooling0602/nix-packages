@@ -23,7 +23,7 @@ niri 暴露了 `Mutter.ScreenCast`、`Mutter.DisplayConfig` 与
 ## 本包安装的内容
 
 | 路径 | 用途 |
-|------|------|
+| --- | --- |
 | `bin/niri-input-portal` | 门户后端二进制 |
 | `share/xdg-desktop-portal/portals/niri-input.portal` | 声明 `InputCapture` 与 `Clipboard` 两个 impl 后端 |
 | `share/dbus-1/services/org.freedesktop.impl.portal.desktop.niri-input.service` | D-Bus 激活；`Exec` 已改写为 store 路径 |

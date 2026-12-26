@@ -28,7 +28,7 @@ Run `update.sh` to move to the latest commit.
 ## What the package installs
 
 | Path | Purpose |
-|------|---------|
+| --- | --- |
 | `bin/niri-input-portal` | the portal backend binary |
 | `share/xdg-desktop-portal/portals/niri-input.portal` | declares the `InputCapture` and `Clipboard` impl backends |
 | `share/dbus-1/services/org.freedesktop.impl.portal.desktop.niri-input.service` | D-Bus activation; `Exec` rewritten to the store path |

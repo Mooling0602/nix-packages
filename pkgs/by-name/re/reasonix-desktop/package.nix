@@ -60,7 +60,9 @@ stdenv.mkDerivation {
 
   preFixup = ''
     gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ bubblewrap ]})
-    gappsWrapperArgs+=(--prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" gstPlugins})
+    gappsWrapperArgs+=(--prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${
+      lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" gstPlugins
+    })
   '';
 
   # The release tarball is not a single static binary: `reasonix-desktop` is a

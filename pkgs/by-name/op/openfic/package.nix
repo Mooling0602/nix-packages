@@ -63,9 +63,7 @@ buildFHSEnv {
   inherit version;
 
   targetPkgs =
-    pkgs:
-    with pkgs;
-    [
+    pkgs: with pkgs; [
       # FHS interpreter and runtime libs for the prebuilt/wheel binaries the
       # app downloads at runtime (CPython, onnxruntime, lancedb, ...).
       glibc
