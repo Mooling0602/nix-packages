@@ -41,11 +41,11 @@ in
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pebble-mail";
-  version = "0.2.1";
+  version = "0.3.1";
 
   src = fetchurl {
-    url = "https://github.com/QingJ01/Pebble/releases/download/v${finalAttrs.version}/Pebble_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-YnGaFU6rz0kmYFOf3ESVygWpJVuJpp0bz51pES38H0Y=";
+    url = "https://github.com/QingJ01/Pebble/releases/download/v${finalAttrs.version}/pebble-mail_${finalAttrs.version}_amd64.deb";
+    hash = "sha256-kJDFqS4d0qu9MGKuGL8rwIauuFLUo4ajVMjm1aOgaM4=";
   };
 
   nativeBuildInputs = [

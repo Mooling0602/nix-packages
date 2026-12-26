@@ -15,20 +15,22 @@ connection and a Xiaomi MiMo account are required to use the app.
 
 ## Maintenance notes
 
-Current version: 26.909.91205. When a newer version is available upstream, you
+Current version: 26.1224.241122. When a newer version is available upstream, you
 may wait for this package to be updated, or open an Issue to request it.
 
 When upstream releases a new version, update the `version` and `hash` in
 `package.nix`. The direct download URL is:
 
 ```sh
-https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.deb
+https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.10001.deb
 ```
+
+The CDN filename carries a `.10001` build suffix before the extension, matching the AUR package's source URL.
 
 To get the SRI-format hash:
 
 ```sh
-nix store prefetch-file https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.deb
+nix store prefetch-file https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.10001.deb
 ```
 
 Alternatively, run the update script. With no argument it auto-detects the

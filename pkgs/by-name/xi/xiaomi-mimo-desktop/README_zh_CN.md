@@ -13,18 +13,20 @@
 
 ## 维护说明
 
-当前版本：26.909.91205。上游发布新版本后，你可以等待本包更新，或开 Issue 请求更新。
+当前版本：26.1224.241122。上游发布新版本后，你可以等待本包更新，或开 Issue 请求更新。
 
 上游发布新版本后，更新 `package.nix` 中的 `version` 和 `hash`。下载直链格式为：
 
 ```sh
-https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.deb
+https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.10001.deb
 ```
+
+CDN 文件名在扩展名前带有 `.10001` 构建后缀，与 AUR 包的源地址一致。
 
 获取 SRI 格式 hash：
 
 ```sh
-nix store prefetch-file https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.deb
+nix store prefetch-file https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-<version>-x64.10001.deb
 ```
 
 也可以直接运行更新脚本。无参数时会自动检测最新版本，也可以手动指定版本：

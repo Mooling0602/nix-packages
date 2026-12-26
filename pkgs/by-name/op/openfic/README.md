@@ -27,7 +27,7 @@ Side effects of the FHS approach:
 
 ## Maintenance notes
 
-Current version: 0.14.0. Upstream releases use the `v<version>` tag, and the
+Current version: 0.15.0. Upstream releases use the `v<version>` tag, and the
 Linux x86_64 asset is named:
 
 ```sh

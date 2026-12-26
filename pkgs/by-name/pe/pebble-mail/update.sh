@@ -79,7 +79,9 @@ if [ "$force" = false ] && [ "$current_version" = "$version" ]; then
   exit 0
 fi
 
-src_url="https://github.com/QingJ01/Pebble/releases/download/v${version}/Pebble_${version}_amd64.deb"
+# Upstream renamed the Linux payload from `Pebble_<version>_amd64.deb` to
+# `pebble-mail_<version>_amd64.deb` in v0.3.1.
+src_url="https://github.com/QingJ01/Pebble/releases/download/v${version}/pebble-mail_${version}_amd64.deb"
 
 src_hash="$(nix --extra-experimental-features 'nix-command flakes' store prefetch-file --json "$src_url" \
   | sed -n 's/.*"hash": *"\([^"]*\)".*/\1/p')"

@@ -45,7 +45,7 @@
 }:
 
 let
-  version = "26.909.91205";
+  version = "26.1224.241122";
 
   # The unpacked upstream app, deliberately left unpatched: every binary in it
   # resolves its libraries against the FHS sandbox that `buildFHSEnv` below
@@ -58,10 +58,10 @@ let
     # but the official Linux build is published on the same download CDN as a
     # Debian package. The URL is versioned: there is no `latest` alias and no
     # update feed for the Linux build. The AUR package `mimo-desktop` tracks the
-    # same artifact.
+    # same artifact, including its `.10001` filename suffix.
     src = fetchurl {
-      url = "https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-${version}-x64.deb";
-      hash = "sha256-AK0MN/g9vkEYvyuPTD+pIIsbOvlRm/eyG6sFMIgFj/c=";
+      url = "https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-${version}-x64.10001.deb";
+      hash = "sha256-HeF3uXcwnxUPrl3Qn1CgWOGmSMwlfnh87frnu7Pjb0c=";
     };
 
     # Prebuilt Electron tree; re-stripping it is pointless and risky.

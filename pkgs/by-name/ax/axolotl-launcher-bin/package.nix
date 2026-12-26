@@ -59,11 +59,11 @@
 }:
 
 let
-  version = "1.11.4";
+  version = "1.11.6";
 
   src = fetchurl {
     url = "https://github.com/Mystic-Stars/Axolotl/releases/download/v${version}/Axolotl.Launcher_${version}_amd64.deb";
-    hash = "sha256-faWIV+fmFYDW8OtbK6aYb5qPt9kGRdHCfyaSFnef/GA=";
+    hash = "sha256-5ysHOsmENsjFZSXO6iM+lPKY2HMREWH6A4JqYA/BbMU=";
   };
 
   # The raw .deb payload, unpacked. The binary is intentionally NOT patched:

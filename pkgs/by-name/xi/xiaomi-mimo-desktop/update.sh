@@ -19,7 +19,7 @@ usage() {
 force=false
 
 # Newest version tracked by the AUR, from the RPC interface. The `Version`
-# field carries an Arch `pkgrel` suffix (26.909.91205-1) that the download URL
+# field carries an Arch `pkgrel` suffix (26.1224.241122-1) that the download URL
 # and `package.nix` do not use, so it is stripped.
 latest_version() {
   local aur_version version
@@ -93,7 +93,9 @@ update_readme_versions() {
   sed -i -E "s|当前版本：[^。]+。|当前版本：$version。|" "$readme_zh"
 }
 
-src_url="https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-${version}-x64.deb"
+# Upstream's CDN filename carries a `.10001` build suffix before the extension;
+# the AUR `mimo-desktop` PKGBUILD tracks the same artifact.
+src_url="https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-${version}-x64.10001.deb"
 
 if [ "$force" = false ] && [ "$current_version" = "$version" ]; then
   update_readme_versions
