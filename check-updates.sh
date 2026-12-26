@@ -8,8 +8,6 @@ update_scripts=("$repo_root"/pkgs/**/update.sh)
 # Update scripts to skip, keyed by path relative to repo_root, valued by the
 # reason shown to the user. Add an entry here to skip a long-running script.
 declare -A skipped_update_scripts=(
-  ["pkgs/by-name/de/deepseek-harness/update.sh"]="due to the excessive time it would consume"
-  ["pkgs/by-name/de/deepseek-harness-git/update.sh"]="due to the excessive time it would consume"
 )
 
 # Run every update script even if one of them fails: aborting on the first
