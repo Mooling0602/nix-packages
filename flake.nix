@@ -23,5 +23,7 @@
       packages = forAllSystems (system: import self { pkgs = pkgsFor system; });
 
       legacyPackages = forAllSystems (system: import self { pkgs = pkgsFor system; });
+
+      nixosModules.clash-nyanpasu = ./pkgs/by-name/cl/clash-nyanpasu/modules/nixos.nix;
     };
 }
