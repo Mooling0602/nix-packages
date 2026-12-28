@@ -31,7 +31,7 @@ The [Clash Nyanpasu module](pkgs/by-name/cl/clash-nyanpasu/README.md#nixos-modul
 
 ## Binary cache
 
-The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` for `x86_64-linux`. It pushes only the runtime closure to `mooling` and keeps one revision of the `clash-nyanpasu-x86_64-linux` Cachix pin.
+The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` on native `x86_64-linux` and `aarch64-linux` runners. It pushes only the runtime closure to `mooling`. Each system has its own [Cachix pin](https://docs.cachix.org/pins), `clash-nyanpasu-x86_64-linux` or `clash-nyanpasu-aarch64-linux`. The latest published closure for each system is protected from garbage collection until replaced. CI verifies the pinned path and retention policy and records the commit and store path in the job summary.
 
 Pushes to `main` build and publish only when the push changes `pkgs/by-name/cl/clash-nyanpasu/*.nix` (the client or service definition). Changes limited to other packages, documentation, the update script or the NixOS module do not trigger a build. Unrelated pushes do not interrupt an ongoing publication. The job still skips pushes whose last commit is `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
 

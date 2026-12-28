@@ -31,7 +31,7 @@ Mooling0602 的 [NUR](https://github.com/nix-community/NUR) 软件仓库，由 �
 
 ## 二进制缓存
 
-[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 为 `x86_64-linux` 构建 `clash-nyanpasu`。工作流只向 `mooling` 推送运行时闭包，Cachix Pin `clash-nyanpasu-x86_64-linux` 仅保留一个修订。
+[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 在 `x86_64-linux` 和 `aarch64-linux` 原生运行器上构建 `clash-nyanpasu`，只向 `mooling` 推送运行时闭包。两个架构分别使用独立的 [Cachix Pin](https://docs.cachix.org/pins)：`clash-nyanpasu-x86_64-linux` 和 `clash-nyanpasu-aarch64-linux`。每个架构最新发布的闭包在被替换前不会被垃圾回收。CI 会核验固定的路径和保留策略，并在任务摘要中记录提交和存储路径。
 
 仅当推送至 `main` 的变更包含 `pkgs/by-name/cl/clash-nyanpasu/*.nix`（客户端或服务的包定义）时，才自动构建并发布。只修改其他软件包、文档、更新脚本或 NixOS 模块不会触发构建。无关推送也不会中断正在进行的发布。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则仍跳过构建任务，后两者也包括带作用域或破坏性变更标记的形式。
 

@@ -38,15 +38,22 @@ jobs:
       fail-fast: false
       matrix:
         package: [clash-nyanpasu]
-    runs-on: ubuntu-24.04
+        system: [x86_64-linux, aarch64-linux]
+        include:
+          - system: x86_64-linux
+            runner: ubuntu-24.04
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     concurrency:
-      group: cachix-${{ matrix.package }}-x86_64-linux
+      group: cachix-${{ matrix.package }}-${{ matrix.system }}
       cancel-in-progress: false
     env:
       PACKAGE: ${{ matrix.package }}
+      SYSTEM: ${{ matrix.system }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Resolve the system Nixpkgs input
@@ -71,11 +78,13 @@ jobs:
         run: |
           df -h / /nix
           out=$(nix build --no-link --no-write-lock-file --override-input nixpkgs "$NIXPKGS" \
-            --print-build-logs --print-out-paths ".#packages.x86_64-linux.$PACKAGE")
+            --print-build-logs --print-out-paths ".#packages.$SYSTEM.$PACKAGE")
           test -d "$out"
           if [[ $PACKAGE == clash-nyanpasu ]]; then
             test -x "$out/bin/clash-nyanpasu"
             test -x "$out/bin/nyanpasu-service"
+            test -x "$out/bin/mihomo"
+            test -x "$out/bin/clash-rs"
           fi
           echo "out=$out" >> "$GITHUB_OUTPUT"
       - name: Estimate missing compressed paths
@@ -108,7 +117,14 @@ jobs:
           check_package
           cachix push mooling "$OUT"
           check_package
-          cachix pin mooling "$PACKAGE-x86_64-linux" "$OUT" --keep-revisions 1
+          # Reuse one name per system so only the latest closure stays protected.
+          pin="$PACKAGE-$SYSTEM"
+          cachix pin mooling "$pin" "$OUT" --keep-revisions 1
+          cachix pins get mooling "$pin" --json | jq -e '
+            .lastRevision.storePath == env.OUT and .lastRevision.orphaned == false and
+            .keep.tag == "Revisions" and .keep.contents == 1
+          ' > /dev/null
+          printf 'Verified Cachix pin %s for %s: %s\n' "$pin" "$GITHUB_SHA" "$OUT" >> "$GITHUB_STEP_SUMMARY"
       - name: Show remaining runner disk space
         if: always()
         run: df -h / /nix
