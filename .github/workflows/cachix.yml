@@ -1,0 +1,109 @@
+name: NUR binary cache
+
+on:
+  # Empty commits can warm the cache after a downstream Nixpkgs update.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload and pin the selected outputs
+        type: boolean
+        default: false
+      nixpkgs_lock:
+        description: Optional Nixpkgs locked object from the local system flake
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    if: >-
+      github.repository == 'Mooling0602/nix-packages' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || !(
+        startsWith(github.event.head_commit.message, 'ci(no-build):') ||
+        startsWith(github.event.head_commit.message, 'ci(no-build)!:') ||
+        startsWith(github.event.head_commit.message, 'docs:') ||
+        startsWith(github.event.head_commit.message, 'docs!:') ||
+        startsWith(github.event.head_commit.message, 'docs(') ||
+        startsWith(github.event.head_commit.message, 'chore:') ||
+        startsWith(github.event.head_commit.message, 'chore!:') ||
+        startsWith(github.event.head_commit.message, 'chore(')
+      ))
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [clash-nyanpasu]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    concurrency:
+      group: cachix-${{ matrix.package }}-x86_64-linux
+      cancel-in-progress: false
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Resolve the system Nixpkgs input
+        id: nixpkgs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIXPKGS_LOCK: ${{ inputs.nixpkgs_lock || vars.NIXPKGS_LOCK }}
+        run: bash .github/scripts/system-nixpkgs.sh
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+        with:
+          github_access_token: ${{ github.token }}
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
+        with:
+          name: mooling
+          # Never upload build inputs such as the Cargo and pnpm vendors.
+          skipPush: true
+      - name: Build the selected package
+        id: build
+        shell: bash
+        env:
+          NIXPKGS: ${{ steps.nixpkgs.outputs.ref }}
+        run: |
+          df -h / /nix
+          out=$(nix build --no-link --no-write-lock-file --override-input nixpkgs "$NIXPKGS" \
+            --print-build-logs --print-out-paths ".#packages.x86_64-linux.$PACKAGE")
+          test -d "$out"
+          if [[ $PACKAGE == clash-nyanpasu ]]; then
+            test -x "$out/bin/clash-nyanpasu"
+            test -x "$out/bin/nyanpasu-service"
+          fi
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+      - name: Estimate missing compressed paths
+        env:
+          OUT: ${{ steps.build.outputs.out }}
+        run: bash .github/scripts/cachix-size.sh "$OUT"
+      - name: Push and pin the runtime closure
+        if: github.event_name == 'push' || inputs.publish
+        shell: bash
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          OUT: ${{ steps.build.outputs.out }}
+        run: |
+          if [[ -z $CACHIX_AUTH_TOKEN ]]; then
+            echo '::error::Set the CACHIX_AUTH_TOKEN repository secret to publish.'
+            exit 1
+          fi
+          # Do not let an old run replace a newer pin.
+          check_tip() {
+            local tip
+            tip=$(git ls-remote --exit-code origin refs/heads/main)
+            if [[ ${tip%%[[:space:]]*} != "$GITHUB_SHA" ]]; then
+              echo '::notice::main has moved, skipping publication of this revision.'
+              exit 0
+            fi
+          }
+          check_tip
+          cachix push mooling "$OUT"
+          check_tip
+          cachix pin mooling "$PACKAGE-x86_64-linux" "$OUT" --keep-revisions 1
+      - name: Show remaining runner disk space
+        if: always()
+        run: df -h / /nix

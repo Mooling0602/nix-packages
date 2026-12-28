@@ -29,6 +29,20 @@ Mooling0602's [NUR](https://github.com/nix-community/NUR) repository. May includ
 
 The [Clash Nyanpasu module](pkgs/by-name/cl/clash-nyanpasu/README.md#nixos-module) is available as `inputs.nix-packages.nixosModules.clash-nyanpasu`. Both the desktop client and its privileged service are opt-in.
 
+## Binary cache
+
+The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` for `x86_64-linux`. To add another redistributable package, add its flake attribute to `matrix.package`. Each package has its own `mooling` Cachix pin named `<package>-x86_64-linux` with one retained revision. Only the runtime closure is pushed, not the entire build store.
+
+Set the repository Actions secret `CACHIX_AUTH_TOKEN` to a token with permission to push and pin in `mooling`. **Run workflow** on `main` estimates the compressed upload without publishing unless **publish** is checked. Pushes to `main` build and publish, including empty commits such as `git commit --allow-empty -m 'ci: warm binary cache'` followed by `git push origin main`. The job skips pushes whose last commit is `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
+
+CI reads the root Nixpkgs input from the [system lock file](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock) without changing this repository's lock. Updates to the system repository alone do not trigger this workflow. If the system update is still local, run this in the system repository and paste the single JSON object into the manual `nixpkgs_lock` input or the Actions variable `NIXPKGS_LOCK` for pushes:
+
+```bash
+jq -c '.nodes as $n | $n[$n[.root].inputs.nixpkgs].locked' flake.lock
+```
+
+The manual input takes precedence over the variable. Remove the variable once the system lock is published to resume following it. Compare the store path in the job summary with `nix eval --raw .#nixosConfigurations.mooling-laptop.config.programs.clash-nyanpasu.package.outPath` in the system repository. Only identical paths can use the same cached build.
+
 ## Packages
 
 | Package | Description |

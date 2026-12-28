@@ -29,6 +29,20 @@ Mooling0602 的 [NUR](https://github.com/nix-community/NUR) 软件仓库，由 �
 
 通过 `inputs.nix-packages.nixosModules.clash-nyanpasu` 导入 [Clash Nyanpasu 模块](pkgs/by-name/cl/clash-nyanpasu/README_zh_CN.md#nixos-模块)。桌面程序和特权服务默认均不启用。
 
+## 二进制缓存
+
+[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 为 `x86_64-linux` 构建 `clash-nyanpasu`。要增加其他允许再分发的软件包，将其 flake 属性名加入 `matrix.package` 即可。每个包在 `mooling` Cachix 中使用独立的 `<包名>-x86_64-linux` Pin，仅保留一个修订。工作流只推送运行时闭包，不上传整个构建环境。
+
+在仓库的 Actions Secret `CACHIX_AUTH_TOKEN` 中设置有权向 `mooling` 推送和管理 Pin 的令牌。在 `main` 上选择 **Run workflow** 默认只估算压缩上传量，勾选 **publish** 才发布。推送至 `main` 会构建并发布，也支持先执行 `git commit --allow-empty -m 'ci: warm binary cache'` 再执行 `git push origin main`，用空提交预热缓存。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则跳过构建任务，后两者也包括带作用域或破坏性变更标记的形式。
+
+CI 从[系统锁文件](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock)读取根节点的 Nixpkgs 输入，不修改本仓库的锁文件。仅更新系统仓库不会触发此工作流。如果系统更新尚未推送，在系统仓库执行以下命令，将输出的单个 JSON 对象填入手动运行参数 `nixpkgs_lock`，或设置为 Actions 变量 `NIXPKGS_LOCK` 以供推送时使用：
+
+```bash
+jq -c '.nodes as $n | $n[$n[.root].inputs.nixpkgs].locked' flake.lock
+```
+
+手动参数优先于仓库变量。系统锁文件推送后，删除该变量即可恢复跟随。将任务摘要中的存储路径与系统仓库下 `nix eval --raw .#nixosConfigurations.mooling-laptop.config.programs.clash-nyanpasu.package.outPath` 的结果比较，只有路径一致才能复用缓存。
+
 ## 软件包列表
 
 | 软件包 | 描述 |
