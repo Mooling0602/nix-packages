@@ -37,13 +37,13 @@
 }:
 let
   # Updated together by update.sh from the commit tagged pre-release.
-  version = "";
-  rev = "";
-  commitDate = "";
-  srcHash = "";
-  pnpmHash = "";
-  cargoHash = "";
-  serviceCargoHash = "";
+  version = "2.1.0-alpha.20261227221631.ga803401";
+  rev = "a80340105b461af118239ec25386aec79dfdc0f0";
+  commitDate = "2026-12-27T22:16:31Z";
+  srcHash = "sha256-ee4ut3AqR2iEEpEt1zU7x0kJoDQ0wve1YtW8TfWa1Kg=";
+  pnpmHash = "sha256-FQXhJPq0vnPJ9Ilt3u+2cU5B6sqbo+5tSLWoXXN8GWM=";
+  cargoHash = "sha256-uNdvMyv2AbrA7qwPucgCqV69LDbc2+fHrTWJey0Sc4k=";
+  serviceCargoHash = "sha256-dwEXfK24lTT3HFtUZDOW9MdT1mQLlqWV/PxPnjEUrPA=";
 
   offlineJs = {
     "es-toolkit" = fetchurl {
@@ -105,6 +105,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   env = {
     RUSTC_BOOTSTRAP = 1;
     NIGHTLY = "true";
+    # Tauri otherwise finds backend/mobile first and skips the desktop web build.
+    TAURI_APP_PATH = "backend/tauri";
   };
 
   nativeBuildInputs = [

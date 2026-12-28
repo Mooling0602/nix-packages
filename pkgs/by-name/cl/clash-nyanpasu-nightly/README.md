@@ -4,7 +4,7 @@
 
 This package builds the Linux nightly for `x86_64-linux` and `aarch64-linux` from the commit tagged [`pre-release`](https://github.com/libnyanpasu/clash-nyanpasu/releases/tag/pre-release). The updater resolves the tag once and pins the full commit and dependency hashes. Evaluation does not follow a branch or query GitHub.
 
-Current version: pending.
+Current version: 2.1.0-alpha.20261227221631.ga803401.
 
 ## Usage
 
