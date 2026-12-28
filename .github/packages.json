@@ -1,0 +1,10 @@
+{
+  "clash-nyanpasu": {
+    "systems": ["x86_64-linux", "aarch64-linux"],
+    "executables": ["clash-nyanpasu", "nyanpasu-service", "mihomo", "clash-rs"]
+  },
+  "clash-nyanpasu-nightly": {
+    "systems": ["x86_64-linux", "aarch64-linux"],
+    "executables": ["clash-nyanpasu", "nyanpasu-service", "mihomo", "clash-rs"]
+  }
+}

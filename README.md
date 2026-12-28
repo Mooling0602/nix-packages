@@ -31,11 +31,11 @@ The [Clash Nyanpasu module](pkgs/by-name/cl/clash-nyanpasu/README.md#nixos-modul
 
 ## Binary cache
 
-The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` on native `x86_64-linux` and `aarch64-linux` runners. It pushes only the runtime closure to `mooling`. Each system has its own [Cachix pin](https://docs.cachix.org/pins), `clash-nyanpasu-x86_64-linux` or `clash-nyanpasu-aarch64-linux`. The latest published closure for each system is protected from garbage collection until replaced. CI verifies the pinned path and retention policy and records the commit and store path in the job summary.
+The [NUR binary cache workflow](.github/workflows/cachix.yml) reads the [package list](.github/packages.json). To cache another registered package, add its name and supported `systems` there. Optionally list the `executables` to check under `bin`. No workflow edits are needed. Each package and system has an independent build and [Cachix pin](https://docs.cachix.org/pins). CI uploads only runtime closures to `mooling`, keeps the latest revision per pin and verifies the pin before reporting success.
 
-Pushes to `main` build and publish only when the push changes `pkgs/by-name/cl/clash-nyanpasu/*.nix` (the client or service definition). Changes limited to other packages, documentation, the update script or the NixOS module do not trigger a build. Unrelated pushes do not interrupt an ongoing publication. The job still skips pushes whose last commit is `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
+On `main`, CI automatically builds and publishes packages whose list entry or top-level `*.nix` files under `pkgs/by-name/<prefix>/<name>/` changed. Unlisted packages, documentation, update scripts and nested modules do not start cache builds. CI skips pushes whose last commit starts with `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
 
-Set the repository Actions secret `CACHIX_AUTH_TOKEN` to a token with permission to push and pin in `mooling`. To warm the cache after a Nixpkgs update, use **Run workflow** on `main` with **publish** checked instead of pushing an empty commit. Without **publish**, a manual run builds and estimates the compressed upload but does not publish.
+Set `CACHIX_AUTH_TOKEN` to a repository secret with push and pin permissions for `mooling`. To warm the cache, choose **Run workflow** on `main`. Set **package** to one listed name or leave it blank for all. A manual run only builds and estimates the compressed upload unless **publish** is checked.
 
 CI reads the root Nixpkgs input from the [system lock file](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock) without changing this repository's lock. Updates to the system repository alone do not trigger this workflow. If the system update is still local, run this in the system repository and paste the single JSON object into the manual `nixpkgs_lock` input or the Actions variable `NIXPKGS_LOCK` for pushes:
 
@@ -51,6 +51,7 @@ The manual input takes precedence over the variable. Remove the variable once th
 | --- | --- |
 | [`bakaxl`](pkgs/by-name/ba/bakaxl/README.md) | BakaXL, a Minecraft launcher repackaged from the official Linux `.deb` (unfree, x86_64-linux only) |
 | [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2, a desktop Clash client with profile management, bundled Mihomo/ClashRS cores, and TUN support, built from source (GPL-3.0-or-later, x86_64-linux and aarch64-linux) |
+| [`clash-nyanpasu-nightly`](pkgs/by-name/cl/clash-nyanpasu-nightly/README.md) | Clash Nyanpasu nightly, built from the commit tagged `pre-release` (GPL-3.0-or-later, x86_64-linux and aarch64-linux) |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | Desktop companion pet that reacts to AI coding assistant sessions in real time (x86_64-linux only) |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | GPU-rendered terminal built with GPUI and Ely, from the official `.deb` (MIT, x86_64-linux only) |
 | [`niri-input-portal`](pkgs/by-name/ni/niri-input-portal/README.md) | xdg-desktop-portal InputCapture backend that lets Deskflow-style keyboard/mouse sharing software push this machine's input and clipboard to another computer under niri, built from source (MIT, Linux) |

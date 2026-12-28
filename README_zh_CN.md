@@ -31,11 +31,11 @@ Mooling0602 的 [NUR](https://github.com/nix-community/NUR) 软件仓库，由 �
 
 ## 二进制缓存
 
-[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 在 `x86_64-linux` 和 `aarch64-linux` 原生运行器上构建 `clash-nyanpasu`，只向 `mooling` 推送运行时闭包。两个架构分别使用独立的 [Cachix Pin](https://docs.cachix.org/pins)：`clash-nyanpasu-x86_64-linux` 和 `clash-nyanpasu-aarch64-linux`。每个架构最新发布的闭包在被替换前不会被垃圾回收。CI 会核验固定的路径和保留策略，并在任务摘要中记录提交和存储路径。
+[NUR binary cache 工作流](.github/workflows/cachix.yml)读取[软件包清单](.github/packages.json)。要为已注册的包开启缓存，只需在清单中添加包名和支持的架构 `systems`，还可以用 `executables` 指定要检查的 `bin` 下的可执行文件，无需修改工作流。每个包的每种架构独立构建，使用独立的 [Cachix Pin](https://docs.cachix.org/pins)。CI 只向 `mooling` 上传运行时闭包，每个 Pin 保留最新版本并在发布后核验。
 
-仅当推送至 `main` 的变更包含 `pkgs/by-name/cl/clash-nyanpasu/*.nix`（客户端或服务的包定义）时，才自动构建并发布。只修改其他软件包、文档、更新脚本或 NixOS 模块不会触发构建。无关推送也不会中断正在进行的发布。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则仍跳过构建任务，后两者也包括带作用域或破坏性变更标记的形式。
+推送到 `main` 时，CI 只自动构建并发布清单条目发生变化或 `pkgs/by-name/<前缀>/<包名>/` 顶层 `*.nix` 文件有变动的包。未列入清单的包、文档、更新脚本和子目录中的模块不会触发缓存构建。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则跳过构建，后两者也包括带作用域或破坏性变更标记的形式。
 
-在仓库的 Actions Secret `CACHIX_AUTH_TOKEN` 中设置有权向 `mooling` 推送和管理 Pin 的令牌。更新 Nixpkgs 后如需预热缓存，请在 `main` 上选择 **Run workflow** 并勾选 **publish**，不再使用空提交。未勾选 **publish** 时，手动运行只构建并估算压缩上传量，不发布。
+在仓库的 Actions Secret `CACHIX_AUTH_TOKEN` 中设置有权向 `mooling` 推送和管理 Pin 的令牌。预热缓存时，在 `main` 上选择 **Run workflow**，在 **package** 填写清单中的包名，留空则选择全部。手动运行默认只构建并估算压缩上传量，勾选 **publish** 才会发布。
 
 CI 从[系统锁文件](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock)读取根节点的 Nixpkgs 输入，不修改本仓库的锁文件。仅更新系统仓库不会触发此工作流。如果系统更新尚未推送，在系统仓库执行以下命令，将输出的单个 JSON 对象填入手动运行参数 `nixpkgs_lock`，或设置为 Actions 变量 `NIXPKGS_LOCK` 以供推送时使用：
 
@@ -51,6 +51,7 @@ jq -c '.nodes as $n | $n[$n[.root].inputs.nixpkgs].locked' flake.lock
 | --- | --- |
 | [`bakaxl`](pkgs/by-name/ba/bakaxl/README_zh_CN.md) | BakaXL，使用官方 Linux `.deb` 重新打包的 Minecraft 启动器（unfree，仅 x86_64-linux） |
 | [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2，支持订阅管理、内置 Mihomo/ClashRS 内核与 TUN 的桌面 Clash 客户端，从源码构建（GPL-3.0-or-later，x86_64-linux 和 aarch64-linux） |
+| [`clash-nyanpasu-nightly`](pkgs/by-name/cl/clash-nyanpasu-nightly/README_zh_CN.md) | Clash Nyanpasu 夜间版，从 `pre-release` 标签对应的提交构建（GPL-3.0-or-later，x86_64-linux 和 aarch64-linux） |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | 桌面伴侣宠物，能实时响应 AI 编程助手会话（仅 x86_64-linux） |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | 基于 GPUI 和 Ely 的 GPU 渲染终端，来自官方 `.deb`（MIT，仅 x86_64-linux） |
 | [`niri-input-portal`](pkgs/by-name/ni/niri-input-portal/README.md) | 面向 niri 的 xdg-desktop-portal InputCapture 后端，让 Deskflow 这类键鼠共享软件能把本机键鼠与剪贴板推到另一台电脑；从上游源码构建（MIT，Linux） |

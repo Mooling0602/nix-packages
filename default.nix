@@ -8,6 +8,7 @@
   qoder-ide = pkgs.callPackage ./pkgs/by-name/qo/qoder-ide/package.nix { };
   clawd-on-desk = pkgs.callPackage ./pkgs/by-name/cl/clawd-on-desk/package.nix { };
   clash-nyanpasu = pkgs.callPackage ./pkgs/by-name/cl/clash-nyanpasu/package.nix { };
+  clash-nyanpasu-nightly = pkgs.callPackage ./pkgs/by-name/cl/clash-nyanpasu-nightly/package.nix { };
   pebble-mail = pkgs.callPackage ./pkgs/by-name/pe/pebble-mail/package.nix { };
   openfic = pkgs.callPackage ./pkgs/by-name/op/openfic/package.nix { };
   elyterminal = pkgs.callPackage ./pkgs/by-name/el/elyterminal/package.nix { };

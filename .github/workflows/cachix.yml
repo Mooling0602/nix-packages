@@ -3,11 +3,15 @@ name: NUR binary cache
 on:
   push:
     branches: [main]
-    # The NixOS module under modules/ does not affect the cached binaries.
     paths:
-      - 'pkgs/by-name/cl/clash-nyanpasu/*.nix'
+      - '.github/packages.json'
+      - 'pkgs/by-name/*/*/*.nix'
   workflow_dispatch:
     inputs:
+      package:
+        description: Listed package name (blank selects all eligible packages)
+        type: string
+        required: false
       publish:
         description: Upload and pin the selected outputs
         type: boolean
@@ -21,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  cache:
+  select:
     if: >-
       github.repository == 'Mooling0602/nix-packages' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || !(
@@ -34,16 +38,28 @@ jobs:
         startsWith(github.event.head_commit.message, 'chore!:') ||
         startsWith(github.event.head_commit.message, 'chore(')
       ))
+    runs-on: ubuntu-24.04
+    outputs:
+      cache: ${{ steps.matrix.outputs.cache }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select packages
+        id: matrix
+        env:
+          BEFORE: ${{ github.event.before }}
+          PACKAGE: ${{ inputs.package }}
+        run: python3 .github/scripts/select-packages.py >> "$GITHUB_OUTPUT"
+
+  cache:
+    needs: select
+    if: needs.select.outputs.cache != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package: [clash-nyanpasu]
-        system: [x86_64-linux, aarch64-linux]
-        include:
-          - system: x86_64-linux
-            runner: ubuntu-24.04
-          - system: aarch64-linux
-            runner: ubuntu-24.04-arm
+        include: ${{ fromJSON(needs.select.outputs.cache) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     concurrency:
@@ -80,12 +96,10 @@ jobs:
           out=$(nix build --no-link --no-write-lock-file --override-input nixpkgs "$NIXPKGS" \
             --print-build-logs --print-out-paths ".#packages.$SYSTEM.$PACKAGE")
           test -d "$out"
-          if [[ $PACKAGE == clash-nyanpasu ]]; then
-            test -x "$out/bin/clash-nyanpasu"
-            test -x "$out/bin/nyanpasu-service"
-            test -x "$out/bin/mihomo"
-            test -x "$out/bin/clash-rs"
-          fi
+          checks=$(jq -r '.[env.PACKAGE].executables[]?' .github/packages.json)
+          while IFS= read -r executable; do
+            if [[ -n $executable ]]; then test -x "$out/bin/$executable"; fi
+          done <<< "$checks"
           echo "out=$out" >> "$GITHUB_OUTPUT"
       - name: Estimate missing compressed paths
         env:
@@ -102,14 +116,15 @@ jobs:
             echo '::error::Set the CACHIX_AUTH_TOKEN repository secret to publish.'
             exit 1
           fi
-          # Unrelated pushes do not start a replacement build. Only skip an
-          # older run if the package inputs in push.paths have changed.
+          # Other packages may change while this build is running.
           check_package() {
             local changed
             git fetch --quiet --no-tags --depth=1 origin refs/heads/main
             changed=$(git diff --name-only "$GITHUB_SHA" FETCH_HEAD -- \
               ":(glob)pkgs/by-name/${PACKAGE:0:2}/$PACKAGE/*.nix")
-            if [[ -n $changed ]]; then
+            if [[ -n $changed ]] || ! git show FETCH_HEAD:.github/packages.json |
+              jq -e --slurpfile built .github/packages.json \
+                '.[env.PACKAGE] == $built[0][env.PACKAGE]' > /dev/null; then
               echo '::notice::Package inputs changed on main, skipping publication of this revision.'
               exit 0
             fi
