@@ -195,7 +195,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     changelog = "https://github.com/libnyanpasu/clash-nyanpasu/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.gpl3Plus;
     mainProgram = "clash-nyanpasu";
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
     maintainers = [ ];
   };
 })

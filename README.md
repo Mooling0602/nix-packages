@@ -50,7 +50,7 @@ The manual input takes precedence over the variable. Remove the variable once th
 | Package | Description |
 | --- | --- |
 | [`axolotl-launcher-bin`](pkgs/by-name/ax/axolotl-launcher-bin/README.md) | Axolotl Launcher, a free cross-platform Minecraft launcher built on the Modrinth ecosystem, from the official `.deb` (GPL-3.0, x86_64-linux only) |
-| [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2, a desktop Clash client with profile management, bundled Mihomo/ClashRS cores, and TUN support, built from source (GPL-3.0-or-later, x86_64-linux only) |
+| [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2, a desktop Clash client with profile management, bundled Mihomo/ClashRS cores, and TUN support, built from source (GPL-3.0-or-later, x86_64-linux and aarch64-linux) |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | Desktop companion pet that reacts to AI coding assistant sessions in real time (x86_64-linux only) |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | GPU-rendered terminal built with GPUI and Ely, from the official `.deb` (MIT, x86_64-linux only) |
 | [`niri-input-portal`](pkgs/by-name/ni/niri-input-portal/README.md) | xdg-desktop-portal InputCapture backend that lets Deskflow-style keyboard/mouse sharing software push this machine's input and clipboard to another computer under niri, built from source (MIT, Linux) |

@@ -2,7 +2,7 @@
 
 > 中文（简体） · [English](README.md)
 
-[Clash Nyanpasu](https://nyanpasu.org/) 是一款支持订阅管理、代理组、连接查看与 TUN 的桌面 Clash 客户端。本包面向 `x86_64-linux` 从源码构建。
+[Clash Nyanpasu](https://nyanpasu.org/) 是一款支持订阅管理、代理组、连接查看与 TUN 的桌面 Clash 客户端。本包面向 `x86_64-linux` 和 `aarch64-linux` 从源码构建客户端和服务。
 
 当前版本：2.0.1。
 

@@ -2,7 +2,7 @@
 
 > English · [中文（简体）](README_zh_CN.md)
 
-[Clash Nyanpasu](https://nyanpasu.org/) is a desktop Clash client with profile management, proxy groups, connection inspection, and TUN support. This package builds it from source for `x86_64-linux`.
+[Clash Nyanpasu](https://nyanpasu.org/) is a desktop Clash client with profile management, proxy groups, connection inspection, and TUN support. This package builds the client and service from source for `x86_64-linux` and `aarch64-linux`.
 
 Current version: 2.0.1.
 
