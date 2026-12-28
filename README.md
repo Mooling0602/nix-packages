@@ -31,9 +31,11 @@ The [Clash Nyanpasu module](pkgs/by-name/cl/clash-nyanpasu/README.md#nixos-modul
 
 ## Binary cache
 
-The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` for `x86_64-linux`. To add another redistributable package, add its flake attribute to `matrix.package`. Each package has its own `mooling` Cachix pin named `<package>-x86_64-linux` with one retained revision. Only the runtime closure is pushed, not the entire build store.
+The [NUR binary cache workflow](.github/workflows/cachix.yml) builds `clash-nyanpasu` for `x86_64-linux`. It pushes only the runtime closure to `mooling` and keeps one revision of the `clash-nyanpasu-x86_64-linux` Cachix pin.
 
-Set the repository Actions secret `CACHIX_AUTH_TOKEN` to a token with permission to push and pin in `mooling`. **Run workflow** on `main` estimates the compressed upload without publishing unless **publish** is checked. Pushes to `main` build and publish, including empty commits such as `git commit --allow-empty -m 'ci: warm binary cache'` followed by `git push origin main`. The job skips pushes whose last commit is `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
+Pushes to `main` build and publish only when the push changes `pkgs/by-name/cl/clash-nyanpasu/*.nix` (the client or service definition). Changes limited to other packages, documentation, the update script or the NixOS module do not trigger a build. Unrelated pushes do not interrupt an ongoing publication. The job still skips pushes whose last commit is `ci(no-build):`, `ci(no-build)!:`, `docs` or `chore`, including scoped and breaking variants of the last two.
+
+Set the repository Actions secret `CACHIX_AUTH_TOKEN` to a token with permission to push and pin in `mooling`. To warm the cache after a Nixpkgs update, use **Run workflow** on `main` with **publish** checked instead of pushing an empty commit. Without **publish**, a manual run builds and estimates the compressed upload but does not publish.
 
 CI reads the root Nixpkgs input from the [system lock file](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock) without changing this repository's lock. Updates to the system repository alone do not trigger this workflow. If the system update is still local, run this in the system repository and paste the single JSON object into the manual `nixpkgs_lock` input or the Actions variable `NIXPKGS_LOCK` for pushes:
 

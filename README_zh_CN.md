@@ -31,9 +31,11 @@ Mooling0602 的 [NUR](https://github.com/nix-community/NUR) 软件仓库，由 �
 
 ## 二进制缓存
 
-[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 为 `x86_64-linux` 构建 `clash-nyanpasu`。要增加其他允许再分发的软件包，将其 flake 属性名加入 `matrix.package` 即可。每个包在 `mooling` Cachix 中使用独立的 `<包名>-x86_64-linux` Pin，仅保留一个修订。工作流只推送运行时闭包，不上传整个构建环境。
+[NUR 二进制缓存工作流](.github/workflows/cachix.yml) 为 `x86_64-linux` 构建 `clash-nyanpasu`。工作流只向 `mooling` 推送运行时闭包，Cachix Pin `clash-nyanpasu-x86_64-linux` 仅保留一个修订。
 
-在仓库的 Actions Secret `CACHIX_AUTH_TOKEN` 中设置有权向 `mooling` 推送和管理 Pin 的令牌。在 `main` 上选择 **Run workflow** 默认只估算压缩上传量，勾选 **publish** 才发布。推送至 `main` 会构建并发布，也支持先执行 `git commit --allow-empty -m 'ci: warm binary cache'` 再执行 `git push origin main`，用空提交预热缓存。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则跳过构建任务，后两者也包括带作用域或破坏性变更标记的形式。
+仅当推送至 `main` 的变更包含 `pkgs/by-name/cl/clash-nyanpasu/*.nix`（客户端或服务的包定义）时，才自动构建并发布。只修改其他软件包、文档、更新脚本或 NixOS 模块不会触发构建。无关推送也不会中断正在进行的发布。如果推送的最后一条提交属于 `ci(no-build):`、`ci(no-build)!:`、`docs` 或 `chore`，则仍跳过构建任务，后两者也包括带作用域或破坏性变更标记的形式。
+
+在仓库的 Actions Secret `CACHIX_AUTH_TOKEN` 中设置有权向 `mooling` 推送和管理 Pin 的令牌。更新 Nixpkgs 后如需预热缓存，请在 `main` 上选择 **Run workflow** 并勾选 **publish**，不再使用空提交。未勾选 **publish** 时，手动运行只构建并估算压缩上传量，不发布。
 
 CI 从[系统锁文件](https://github.com/Mooling0602/dms-starter/blob/refactor%21/flake.lock)读取根节点的 Nixpkgs 输入，不修改本仓库的锁文件。仅更新系统仓库不会触发此工作流。如果系统更新尚未推送，在系统仓库执行以下命令，将输出的单个 JSON 对象填入手动运行参数 `nixpkgs_lock`，或设置为 Actions 变量 `NIXPKGS_LOCK` 以供推送时使用：
 

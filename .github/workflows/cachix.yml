@@ -1,9 +1,11 @@
 name: NUR binary cache
 
 on:
-  # Empty commits can warm the cache after a downstream Nixpkgs update.
   push:
     branches: [main]
+    # The NixOS module under modules/ does not affect the cached binaries.
+    paths:
+      - 'pkgs/by-name/cl/clash-nyanpasu/*.nix'
   workflow_dispatch:
     inputs:
       publish:
@@ -91,18 +93,21 @@ jobs:
             echo '::error::Set the CACHIX_AUTH_TOKEN repository secret to publish.'
             exit 1
           fi
-          # Do not let an old run replace a newer pin.
-          check_tip() {
-            local tip
-            tip=$(git ls-remote --exit-code origin refs/heads/main)
-            if [[ ${tip%%[[:space:]]*} != "$GITHUB_SHA" ]]; then
-              echo '::notice::main has moved, skipping publication of this revision.'
+          # Unrelated pushes do not start a replacement build. Only skip an
+          # older run if the package inputs in push.paths have changed.
+          check_package() {
+            local changed
+            git fetch --quiet --no-tags --depth=1 origin refs/heads/main
+            changed=$(git diff --name-only "$GITHUB_SHA" FETCH_HEAD -- \
+              ":(glob)pkgs/by-name/${PACKAGE:0:2}/$PACKAGE/*.nix")
+            if [[ -n $changed ]]; then
+              echo '::notice::Package inputs changed on main, skipping publication of this revision.'
               exit 0
             fi
           }
-          check_tip
+          check_package
           cachix push mooling "$OUT"
-          check_tip
+          check_package
           cachix pin mooling "$PACKAGE-x86_64-linux" "$OUT" --keep-revisions 1
       - name: Show remaining runner disk space
         if: always()
