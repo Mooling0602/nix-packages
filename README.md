@@ -50,6 +50,7 @@ The manual input takes precedence over the variable. Remove the variable once th
 | Package | Description |
 | --- | --- |
 | [`axolotl-launcher-bin`](pkgs/by-name/ax/axolotl-launcher-bin/README.md) | Axolotl Launcher, a free cross-platform Minecraft launcher built on the Modrinth ecosystem, from the official `.deb` (GPL-3.0, x86_64-linux only) |
+| [`bakaxl`](pkgs/by-name/ba/bakaxl/README.md) | BakaXL, a Minecraft launcher repackaged from the official Linux `.deb` (unfree, x86_64-linux only) |
 | [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2, a desktop Clash client with profile management, bundled Mihomo/ClashRS cores, and TUN support, built from source (GPL-3.0-or-later, x86_64-linux and aarch64-linux) |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | Desktop companion pet that reacts to AI coding assistant sessions in real time (x86_64-linux only) |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | GPU-rendered terminal built with GPUI and Ely, from the official `.deb` (MIT, x86_64-linux only) |

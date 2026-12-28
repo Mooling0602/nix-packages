@@ -50,6 +50,7 @@ jq -c '.nodes as $n | $n[$n[.root].inputs.nixpkgs].locked' flake.lock
 | 软件包 | 描述 |
 | --- | --- |
 | [`axolotl-launcher-bin`](pkgs/by-name/ax/axolotl-launcher-bin/README.md) | Axolotl Launcher，一款基于 Modrinth 生态构建的自由跨平台 Minecraft 启动器，来自官方 `.deb`（GPL-3.0，仅 x86_64-linux） |
+| [`bakaxl`](pkgs/by-name/ba/bakaxl/README_zh_CN.md) | BakaXL，使用官方 Linux `.deb` 重新打包的 Minecraft 启动器（unfree，仅 x86_64-linux） |
 | [`clash-nyanpasu`](pkgs/by-name/cl/clash-nyanpasu/README.md) | Clash Nyanpasu 2，支持订阅管理、内置 Mihomo/ClashRS 内核与 TUN 的桌面 Clash 客户端，从源码构建（GPL-3.0-or-later，x86_64-linux 和 aarch64-linux） |
 | [`clawd-on-desk`](pkgs/by-name/cl/clawd-on-desk/README.md) | 桌面伴侣宠物，能实时响应 AI 编程助手会话（仅 x86_64-linux） |
 | [`elyterminal`](pkgs/by-name/el/elyterminal/README.md) | 基于 GPUI 和 Ely 的 GPU 渲染终端，来自官方 `.deb`（MIT，仅 x86_64-linux） |

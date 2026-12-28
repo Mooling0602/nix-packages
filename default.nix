@@ -4,6 +4,7 @@
 
 {
   axolotl-launcher-bin = pkgs.callPackage ./pkgs/by-name/ax/axolotl-launcher-bin/package.nix { };
+  bakaxl = pkgs.callPackage ./pkgs/by-name/ba/bakaxl/package.nix { };
   qoder = pkgs.callPackage ./pkgs/by-name/qo/qoder/package.nix { };
   qoder-ide = pkgs.callPackage ./pkgs/by-name/qo/qoder-ide/package.nix { };
   clawd-on-desk = pkgs.callPackage ./pkgs/by-name/cl/clawd-on-desk/package.nix { };
