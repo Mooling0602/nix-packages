@@ -4,11 +4,13 @@
 
 [StartLive](https://github.com/Radekyspec/StartLive)，一款绕过 B 站官方「直播姬」开播的桌面程序：从 B 站接口取回推流地址，再通过 WebSocket 驱动本机（或另一台机器上）的 OBS Studio。
 
-当前版本：1.4.0。
+当前版本：1.4.1。
 
 ## 为什么用 GitHub tag
 
-上游只提供 Windows 与 macOS 安装包，Linux 必须从源码构建。源码取自 release tag：自 `1.3.0` 起，tag 自带 `pyproject.toml`、自成体系的 `startlive/` 包与 `requirements.txt`，可直接安装。不用 PyPI 源码包是因为上游的发布流程需要人工审批，PyPI 可能比 GitHub release 晚几天。`1.3.0` 之前的 tag 完全不可用 —— `1.2.1` 没有 `pyproject.toml`。
+上游只提供 Windows 与 macOS 安装包，Linux 从源码构建。自 `1.3.0` 起，发布标签包含 `pyproject.toml`、`startlive/` 包与 `requirements.txt`。我们使用标签源码，因为发布 PyPI 源码包需要人工审批，可能晚几天才能获取。
+
+标签源码中的版本号是占位值 `0.0.0.dev0`。构建 wheel 之前，我们按照[上游 PyPI 发布流程](https://github.com/Radekyspec/StartLive/blob/1.4.1/.github/workflows/publish-pypi.yml)，将 `APP_VERSION` 设为标签版本并运行 `tools/write_version.py`。构建时会检查 wheel 元数据和 `startlive --version` 的输出是否都与包版本一致。等上游在标签中写入正式版本，且跳过生成步骤后两项检查仍能通过，即可移除该步骤。
 
 ## 打包说明
 

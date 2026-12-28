@@ -6,16 +6,13 @@
 Bilibili's official LiveHime client: it fetches the push URL from Bilibili's API and drives a
 local OBS Studio (or one on another machine) over its WebSocket interface.
 
-Current version: 1.4.0.
+Current version: 1.4.1.
 
 ## Why the GitHub tag
 
-Upstream only ships installers for Windows and macOS, so Linux has to build from source. The
-source comes from the release tag: since `1.3.0` the tag carries `pyproject.toml`, a
-self-contained `startlive/` package and `requirements.txt`, so it is installable as-is. It is
-preferred over the PyPI sdist because upstream publishes that sdist from a workflow that waits
-for manual approval, so PyPI can trail the GitHub release by days. Tags before `1.3.0` are not
-usable at all — `1.2.1` has no `pyproject.toml`.
+Upstream only ships installers for Windows and macOS, so Linux builds from source. Since `1.3.0`, release tags include `pyproject.toml`, the `startlive/` package and `requirements.txt`. We use the tag because publishing the PyPI source distribution requires manual approval and can take several days.
+
+The tag contains the placeholder version `0.0.0.dev0`. Before building the wheel, we run `tools/write_version.py` with `APP_VERSION` set to the tag, just like [upstream's PyPI workflow](https://github.com/Radekyspec/StartLive/blob/1.4.1/.github/workflows/publish-pypi.yml). The build checks both the wheel metadata and `startlive --version` against the package version. Remove the generation step once tags contain the release version and both checks pass without it.
 
 ## Packaging notes
 

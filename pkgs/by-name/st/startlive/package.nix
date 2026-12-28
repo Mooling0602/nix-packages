@@ -6,6 +6,7 @@
   makeDesktopItem,
   python3Packages,
   qt6,
+  versionCheckHook,
 }:
 
 let
@@ -14,19 +15,26 @@ in
 
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "startlive";
-  version = "1.4.0";
+  version = "1.4.1";
   pyproject = true;
 
   # Built from the release tag instead of PyPI: upstream's sdist is published
   # by a workflow that waits for manual approval, so it can lag the release by
   # days. Since 1.3.0 the tag itself carries `pyproject.toml`, a self-contained
-  # `startlive/` package and `requirements.txt`, so it is installable as-is.
+  # `startlive/` package and `requirements.txt`.
   src = fetchFromGitHub {
     owner = "Radekyspec";
     repo = "StartLive";
     tag = finalAttrs.version;
-    hash = "sha256-SIasMdxQVU7z0V/jUNEhfSEgli0zD9oL9ug6XAUKBag=";
+    hash = "sha256-N/HHFNsBgYTuhh/qk9sFzztuAykfckprLuhWHs63a2M=";
   };
+
+  # Tags contain 0.0.0.dev0. Mirror .github/workflows/publish-pypi.yml until
+  # upstream stamps the release version in the tag. Setuptools and the CLI
+  # both read the generated module.
+  postPatch = ''
+    APP_VERSION="${finalAttrs.version}" python tools/write_version.py
+  '';
 
   build-system = [ python3Packages.setuptools ];
 
@@ -107,6 +115,9 @@ python3Packages.buildPythonApplication (finalAttrs: {
     "StartLive"
     "startlive.core.constant"
   ];
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  versionCheckProgramArg = "--version";
 
   postInstall = ''
     # Upstream only ships Windows-format .ico files, each holding a single
