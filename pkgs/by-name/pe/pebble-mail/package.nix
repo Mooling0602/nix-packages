@@ -87,25 +87,12 @@ stdenv.mkDerivation (finalAttrs: {
 
   sourceRoot = ".";
 
-  # The payload is installed verbatim: the binary stays `pebble` and the
-  # desktop entry / icons keep their upstream names (Exec=pebble, Icon=pebble
-  # already match, so no rewriting is needed). Only the Nix attribute name
-  # differs (`pebble-mail`, to avoid clashing with nixpkgs' letsencrypt pebble).
   installPhase = ''
     runHook preInstall
 
-    install -Dm755 usr/bin/pebble "$out/bin/pebble"
-
-    install -Dm644 usr/share/applications/Pebble.desktop \
-      "$out/share/applications/Pebble.desktop"
-    install -Dm644 usr/share/icons/hicolor/32x32/apps/pebble.png \
-      "$out/share/icons/hicolor/32x32/apps/pebble.png"
-    install -Dm644 usr/share/icons/hicolor/128x128/apps/pebble.png \
-      "$out/share/icons/hicolor/128x128/apps/pebble.png"
-    install -Dm644 "usr/share/icons/hicolor/256x256@2/apps/pebble.png" \
-      "$out/share/icons/hicolor/256x256@2/apps/pebble.png"
-    install -Dm644 usr/share/icons/hicolor/512x512/apps/pebble.png \
-      "$out/share/icons/hicolor/512x512/apps/pebble.png"
+    install -Dm755 usr/bin/pebble-mail -t "$out/bin"
+    install -Dm644 "usr/share/applications/Pebble Mail.desktop" -t "$out/share/applications"
+    cp -r usr/share/icons "$out/share/"
 
     # GStreamer plugin path lets WebKit find media elements (appsink etc.) at
     # runtime. GIO_EXTRA_MODULES exposes the GnuTLS TLS backend so libsoup3
@@ -114,7 +101,7 @@ stdenv.mkDerivation (finalAttrs: {
     # libappindicator-sys dlopens for the tray icon: autoPatchelfHook only
     # patches DT_NEEDED entries, so dlopened libs must be on the loader path
     # (same treatment as Tauri/Electron apps in nixpkgs).
-    wrapProgram "$out/bin/pebble" \
+    wrapProgram "$out/bin/pebble-mail" \
       --set GST_PLUGIN_PATH "${gstPluginsPath}" \
       --suffix GIO_EXTRA_MODULES : "${glib-networking}/lib/gio/modules" \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ libayatana-appindicator ]}"
@@ -133,7 +120,7 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://github.com/QingJ01/Pebble";
     changelog = "https://github.com/QingJ01/Pebble/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.agpl3Only;
-    mainProgram = "pebble";
+    mainProgram = "pebble-mail";
     platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     maintainers = [ ];
