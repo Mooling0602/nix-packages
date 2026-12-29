@@ -15,6 +15,8 @@ nix build .#clash-nyanpasu-nightly
 
 夜间版和[稳定版](../clash-nyanpasu/README_zh_CN.md)使用相同的可执行文件名和用户目录。请勿将两者安装到同一环境。切换前请退出客户端并备份配置。夜间版启用上游的 `nightly` 特性，默认内核仍来自 Nixpkgs。更换客户端不会自动升级 ClashRS，也不保证兼容 Mihomo 的 DNS 语法。
 
+本包不包含 `nyanpasu-cli` 及其 Shell 补全脚本。
+
 使用现有的 [NixOS 模块](../clash-nyanpasu/README_zh_CN.md#nixos-模块)时，设置 `package` 即可同时替换客户端和模块使用的服务程序。`withMihomo` 和 `withClashRs` 与稳定版相同。
 
 ```nix

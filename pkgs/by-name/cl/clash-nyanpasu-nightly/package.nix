@@ -169,7 +169,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail 'https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js' './inlang-message-format.js' \
       --replace-fail 'https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js' './inlang-m-function-matcher.js'
 
-    jq '.bundle.createUpdaterArtifacts = false | del(.bundle.externalBin, .bundle.resources)' \
+    # Upstream generates these completions with nyanpasu-cli, a sidecar we do not ship.
+    jq '
+      .bundle.createUpdaterArtifacts = false
+      | del(.bundle.externalBin, .bundle.resources)
+      | del(.bundle.linux.deb.files[]? | select(test("^completions/_?nyanpasu-cli([.]|$)")))
+    ' \
       backend/tauri/tauri.conf.json > backend/tauri/tauri.conf.json.tmp
     mv backend/tauri/tauri.conf.json.tmp backend/tauri/tauri.conf.json
 
