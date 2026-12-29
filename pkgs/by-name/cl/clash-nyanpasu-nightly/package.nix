@@ -37,11 +37,11 @@
 }:
 let
   # Updated together by update.sh from the commit tagged pre-release.
-  version = "2.1.0-alpha.20261227221631.ga803401";
-  rev = "a80340105b461af118239ec25386aec79dfdc0f0";
-  commitDate = "2026-12-27T22:16:31Z";
-  srcHash = "sha256-ee4ut3AqR2iEEpEt1zU7x0kJoDQ0wve1YtW8TfWa1Kg=";
-  pnpmHash = "sha256-FQXhJPq0vnPJ9Ilt3u+2cU5B6sqbo+5tSLWoXXN8GWM=";
+  version = "2.1.0-alpha.20261228221630.g1ecdd5f";
+  rev = "1ecdd5f00446abb7de6c2be385cd90da6f710da7";
+  commitDate = "2026-12-28T22:16:30Z";
+  srcHash = "sha256-XwPOR/qlVLIhBJ7+mOexPIo3RibVBLFa072aA+0p1QE=";
+  pnpmHash = "sha256-pnrBlSo8qbA5LFSIOvvvp0Ssj0xK6r4gEbGoycfD5FM=";
   cargoHash = "sha256-uNdvMyv2AbrA7qwPucgCqV69LDbc2+fHrTWJey0Sc4k=";
   serviceCargoHash = "sha256-dwEXfK24lTT3HFtUZDOW9MdT1mQLlqWV/PxPnjEUrPA=";
 
