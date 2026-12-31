@@ -38,11 +38,9 @@ nix store prefetch-file https://download.qoder.com/qoder-app/releases/<version>/
 nix-prefetch-url https://download.qoder.com/qoder-app/releases/<version>/Qoder-linux-amd64.deb | nix hash to-sri --type sha256
 ```
 
-也可以直接运行更新脚本。无参数时会交叉校验两个来源并取较新的版本：更新日志页面
-（[qoder.com/zh/changelog?type=app](https://qoder.com/zh/changelog?type=app)，其内嵌 JSON 列出了
-所有发布版本）与官方 `qoder-app/releases/latest/Qoder-linux-amd64.deb` 的 `control` 元数据。
-之所以两者都查，是因为下载用的 `latest` 别名可能滞后，否则脚本会对过期版本报出「已是最新」。
-也可以手动指定版本：
+也可以直接运行更新脚本。由于 `latest` 下载链接可能滞后，无参数时脚本会比较[官方 Markdown 更新日志](https://changelog.qoder.com/zh/app.md)中的发布版本与 `qoder-app/releases/latest/Qoder-linux-amd64.deb` 的 Debian `control` 元数据，取两者中较新的版本。
+
+如果一个来源失效，脚本会提示并使用另一个来源。如果两个来源都无法提供版本号，或检测到的版本低于当前打包版本，脚本会报错退出。仍可手动指定版本：
 
 ```sh
 ./update.sh

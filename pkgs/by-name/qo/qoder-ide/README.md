@@ -37,15 +37,9 @@ nix store prefetch-file https://download.qoder.com/release/<version>/qoder-ide_a
 nix-prefetch-url https://download.qoder.com/release/<version>/qoder-ide_amd64.deb | xargs nix hash to-sri --type sha256
 ```
 
-Alternatively, run the update script. With no argument it auto-detects the
-latest version by cross-checking two sources and taking the newer one: the
-changelog page ([qoder.com/zh/changelog?type=ide](https://qoder.com/zh/changelog?type=ide),
-whose embedded JSON lists every release) and the `control` metadata of the
-official `release/latest/qoder-ide_amd64.deb`. Both are checked because the
-`latest` download alias can lag behind — as the frozen `qoder_amd64.deb` URL
-above already demonstrated — and would otherwise make the script report
-"already up to date" for an outdated package. You can also specify a version
-manually:
+Alternatively, run the update script. With no arguments it compares release entries in the [official Markdown changelog](https://changelog.qoder.com/zh/ide.md) with the Debian `control` metadata from `release/latest/qoder-ide_amd64.deb` and takes the newer version, since the `latest` download can lag behind.
+
+If one source fails, the script reports the problem and uses the other. It stops if neither source yields a version or if the detected version is older than the packaged one. You can still specify a version manually:
 
 ```sh
 ./update.sh

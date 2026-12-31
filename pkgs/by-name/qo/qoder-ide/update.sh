@@ -8,11 +8,8 @@
 # the renamed `release/latest/qoder-ide_amd64.deb` and the versioned download URL
 # is `release/<version>/qoder-ide_amd64.deb`.
 #
-# Version discovery cross-checks two sources, because either can go stale on its
-# own: the changelog page, which embeds every release as JSON, and the `control`
-# metadata behind the version-less `latest` download URL. The `latest` alias has
-# already lagged behind once (see the frozen 1.24.2 URL above), which made this
-# script report "already up to date" for an outdated package without any error.
+# Check both the changelog and the Debian metadata. The `latest` URL has
+# lagged behind before, as with the frozen 1.24.2 URL above.
 set -euo pipefail
 
 usage() {
@@ -22,31 +19,16 @@ usage() {
 
 force=false
 
-# Version of the newest release on the changelog page. Each release is an
-# embedded JSON object carrying `tag_name` and `published_at`, and the newest is
-# the one with the greatest `published_at`. The page ships them in one long
-# line, so the entries are split on their `{"id":"` prefix before sorting.
+# Use the official Markdown feed instead of the site renderer's internal JSON.
+# Match only release descriptions, not version numbers mentioned in the notes.
 latest_version_from_changelog() {
-  local page version
+  local version
 
-  page="$(mktemp "${TMPDIR:-/tmp}/qoder-ide-changelog.XXXXXX")"
-  if ! curl -fsSL "https://qoder.com/zh/changelog?type=ide" -o "$page"; then
-    rm -f "$page"
-    echo "Error: failed to fetch the qoder-ide changelog page" >&2
-    return 1
-  fi
-
-  version="$(tr -d "\\\\" < "$page" \
-    | sed 's/{"id":"/\n/g' \
-    | grep -F '"type":"ide"' \
-    | sed -n 's/.*"tag_name":"\([^"]*\)".*"published_at":"\([^"]*\)".*/\2 \1/p' \
-    | sort -r \
-    | head -n 1 \
-    | cut -d' ' -f 2 || true)"
-  rm -f "$page"
-
-  if [ -z "$version" ]; then
-    echo "Error: failed to extract latest qoder-ide version from the changelog page" >&2
+  # HTTP/2 intermittently ends in a TLS EOF on the changelog host.
+  if ! version="$(curl --http1.1 -fsSL "https://changelog.qoder.com/zh/ide.md" \
+    | sed -nE 's/^[[:space:]]*<Update\b[^>]*[[:space:]]description="([0-9]+[.][0-9]+[.][0-9]+)".*/\1/p' \
+    | sort -V | tail -n 1)" || [ -z "$version" ]; then
+    echo "Warning: could not read qoder-ide releases from the changelog" >&2
     return 1
   fi
 
@@ -82,8 +64,8 @@ latest_version_from_deb() {
   rm -rf "$tmpdir"
   version="${control_version%%-*}"
 
-  if [ -z "$version" ]; then
-    echo "Error: failed to extract latest qoder-ide version from Debian control metadata" >&2
+  if ! [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+    echo "Warning: invalid qoder-ide version in Debian control metadata" >&2
     return 1
   fi
 
@@ -157,6 +139,12 @@ update_readme_versions() {
   sed -i -E "s|Current version: [0-9][^ ]*\.|Current version: $version.|" "$readme"
   sed -i -E "s|当前版本：[^。]+。|当前版本：$version。|" "$readme_zh"
 }
+
+# A stale source must not roll back the package if the other source fails.
+if [ "$#" -eq 0 ] && ! printf '%s\n' "$current_version" "$version" | sort -V -C; then
+  echo "Error: refusing to downgrade qoder-ide from $current_version to $version automatically" >&2
+  exit 1
+fi
 
 if [ "$force" = false ] && [ "$current_version" = "$version" ]; then
   update_readme_versions
