@@ -4,7 +4,7 @@
 
 本包从 [Clash Nyanpasu 的 `pre-release` 标签](https://github.com/libnyanpasu/clash-nyanpasu/releases/tag/pre-release)对应的提交构建 Linux 夜间版，支持 `x86_64-linux` 和 `aarch64-linux`。更新时解析一次标签并固定完整提交和依赖哈希，不追踪分支，也不会在求值时查询 GitHub。
 
-当前版本：2.1.0-alpha.20261228221630.g1ecdd5f。
+当前版本：2.1.0-alpha.20261230235327.gc6ca5a8。
 
 ## 使用
 
@@ -15,7 +15,12 @@ nix build .#clash-nyanpasu-nightly
 
 夜间版和[稳定版](../clash-nyanpasu/README_zh_CN.md)使用相同的可执行文件名和用户目录。请勿将两者安装到同一环境。切换前请退出客户端并备份配置。夜间版启用上游的 `nightly` 特性，默认内核仍来自 Nixpkgs。更换客户端不会自动升级 ClashRS，也不保证兼容 Mihomo 的 DNS 语法。
 
-本包不包含 `nyanpasu-cli` 及其 Shell 补全脚本。
+本包包含 `nyanpasu-cli`、Bash、Fish 和 Zsh 的补全脚本，以及配套的智能体技能。将本包安装到用户环境后即可通过 `PATH` 调用命令行工具。无需启动桌面客户端，就能用以下命令检查“集成”页面的两项状态：
+
+```bash
+./result/bin/nyanpasu-cli --json install --check
+./result/bin/nyanpasu-cli --json skill status
+```
 
 使用现有的 [NixOS 模块](../clash-nyanpasu/README_zh_CN.md#nixos-模块)时，设置 `package` 即可同时替换客户端和模块使用的服务程序。`withMihomo` 和 `withClashRs` 与稳定版相同。
 

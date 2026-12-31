@@ -1,8 +1,10 @@
 {
   lib,
+  stdenv,
   fetchFromGitHub,
   fetchurl,
   callPackage,
+  rust,
   rustPlatform,
   cargo,
   cargo-tauri,
@@ -14,6 +16,7 @@
   jq,
   brotli,
   pkg-config,
+  installShellFiles,
   wrapGAppsHook3,
 
   glib,
@@ -37,12 +40,12 @@
 }:
 let
   # Updated together by update.sh from the commit tagged pre-release.
-  version = "2.1.0-alpha.20261228221630.g1ecdd5f";
-  rev = "1ecdd5f00446abb7de6c2be385cd90da6f710da7";
-  commitDate = "2026-12-28T22:16:30Z";
-  srcHash = "sha256-XwPOR/qlVLIhBJ7+mOexPIo3RibVBLFa072aA+0p1QE=";
+  version = "2.1.0-alpha.20261230235327.gc6ca5a8";
+  rev = "c6ca5a84f9465cdf8073c5f0f74521e1505cbecb";
+  commitDate = "2026-12-30T23:53:27Z";
+  srcHash = "sha256-KO+zXGTnVnymmlIF0BELZws4wdB/S62Euvqg01oUSKw=";
   pnpmHash = "sha256-pnrBlSo8qbA5LFSIOvvvp0Ssj0xK6r4gEbGoycfD5FM=";
-  cargoHash = "sha256-uNdvMyv2AbrA7qwPucgCqV69LDbc2+fHrTWJey0Sc4k=";
+  cargoHash = "sha256-H45uS3nvFV9sKkYGXbVrbNDYhwWbGov+S2dVOfosXGs=";
   serviceCargoHash = "sha256-dwEXfK24lTT3HFtUZDOW9MdT1mQLlqWV/PxPnjEUrPA=";
 
   offlineJs = {
@@ -119,6 +122,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     jq
     brotli
     pkg-config
+    installShellFiles
     wrapGAppsHook3
   ];
 
@@ -169,7 +173,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail 'https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js' './inlang-message-format.js' \
       --replace-fail 'https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js' './inlang-m-function-matcher.js'
 
-    # Upstream generates these completions with nyanpasu-cli, a sidecar we do not ship.
+    # Install sidecars, resources and shell completions directly into the Nix
+    # output instead of relying on prebuilt files in the upstream deb layout.
     jq '
       .bundle.createUpdaterArtifacts = false
       | del(.bundle.externalBin, .bundle.resources)
@@ -182,6 +187,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     echo '{ "hash": "${finalAttrs.src.rev}", "author": "libnyanpasu", "time": "${commitDate}" }' > backend/tauri/tmp/git-info.json
   '';
 
+  # Match scripts/src/prepare/cli.ts. The CLI reads the nightly version from
+  # the patched package.json and uses the same vendored workspace as the GUI.
+  postBuild = ''
+    ${rust.envVars.setEnv} cargo build --frozen -j "$NIX_BUILD_CORES" \
+      --manifest-path backend/Cargo.toml --profile release-cli \
+      --package nyanpasu-cli --bin nyanpasu-cli
+  '';
+
   # Only the GUI needs GTK. The automatic hook would also wrap the helper
   # and cores, leaking the GUI's library path into those processes.
   dontWrapGApps = true;
@@ -192,6 +205,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   doCheck = false;
+
+  # Exercise both read-only queries used by the Integrations page without a running GUI.
+  doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/nyanpasu-cli" --json install --check > /dev/null
+    "$out/bin/nyanpasu-cli" --json skill status > /dev/null
+    runHook postInstallCheck
+  '';
 
   passthru.nyanpasu-service = callPackage ./nyanpasu-service.nix {
     inherit (finalAttrs) src version;
@@ -209,6 +231,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail 'Icon=Clash Nyanpasu' 'Icon=clash-nyanpasu'
 
     ln -s ${lib.getExe finalAttrs.passthru.nyanpasu-service} "$out/bin/nyanpasu-service"
+    install -Dm755 backend/target/${stdenv.hostPlatform.rust.cargoShortTarget}/release-cli/nyanpasu-cli "$out/bin/nyanpasu-cli"
+    mkdir -p "$out/lib/Clash Nyanpasu/skills"
+    cp -r skills/nyanpasu-cli "$out/lib/Clash Nyanpasu/skills/"
+  ''
+  + lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
+    installShellCompletion --cmd nyanpasu-cli \
+      --bash <("$out/bin/nyanpasu-cli" completion bash) \
+      --fish <("$out/bin/nyanpasu-cli" completion fish) \
+      --zsh <("$out/bin/nyanpasu-cli" completion zsh)
   ''
   + lib.optionalString withMihomo ''
     ln -s ${mihomo}/bin/mihomo "$out/bin/mihomo"

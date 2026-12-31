@@ -4,7 +4,7 @@
 
 This package builds the Linux nightly for `x86_64-linux` and `aarch64-linux` from the commit tagged [`pre-release`](https://github.com/libnyanpasu/clash-nyanpasu/releases/tag/pre-release). The updater resolves the tag once and pins the full commit and dependency hashes. Evaluation does not follow a branch or query GitHub.
 
-Current version: 2.1.0-alpha.20261228221630.g1ecdd5f.
+Current version: 2.1.0-alpha.20261230235327.gc6ca5a8.
 
 ## Usage
 
@@ -15,7 +15,12 @@ nix build .#clash-nyanpasu-nightly
 
 The nightly and [stable package](../clash-nyanpasu/README.md) share executable names and user directories. Do not install both in the same profile. Quit the client and back up your configuration before switching. The nightly enables the upstream `nightly` feature but still uses Nixpkgs cores by default. Switching clients does not upgrade ClashRS or guarantee compatibility with Mihomo DNS syntax.
 
-This package does not include `nyanpasu-cli` or its shell completions.
+The package includes `nyanpasu-cli`, Bash, Fish and Zsh completions, and the matching agent skill. The CLI is available on `PATH` when you install the package in your profile. You can check both entries on the Integrations page without starting the desktop client:
+
+```bash
+./result/bin/nyanpasu-cli --json install --check
+./result/bin/nyanpasu-cli --json skill status
+```
 
 With the existing [NixOS module](../clash-nyanpasu/README.md#nixos-module), set `package` to switch both the desktop client and the helper used by the service. The `withMihomo` and `withClashRs` options work as in the stable package.
 
