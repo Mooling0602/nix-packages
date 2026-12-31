@@ -44,7 +44,7 @@
 }:
 
 let
-  version = "1.46.0";
+  version = "1.47.0";
 in
 stdenv.mkDerivation {
   pname = "qoder-ide";
@@ -55,7 +55,7 @@ stdenv.mkDerivation {
   # frozen at 1.24.2.
   src = fetchurl {
     url = "https://download.qoder.com/release/${version}/qoder-ide_amd64.deb";
-    hash = "sha256-deZf+YbsOTQk+Tar6o+CvW5c5wbHZKS3/THYqGLs26I=";
+    hash = "sha256-xH082ALU1dvVhP0aGIV1zT3Z/bjGacjrKRJihsJHWOU=";
   };
 
   nativeBuildInputs = [
