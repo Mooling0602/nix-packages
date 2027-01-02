@@ -40,13 +40,13 @@
 }:
 let
   # Updated together by update.sh from the commit tagged pre-release.
-  version = "2.1.0-alpha.20261230235327.gc6ca5a8";
-  rev = "c6ca5a84f9465cdf8073c5f0f74521e1505cbecb";
-  commitDate = "2026-12-30T23:53:27Z";
-  srcHash = "sha256-KO+zXGTnVnymmlIF0BELZws4wdB/S62Euvqg01oUSKw=";
-  pnpmHash = "sha256-pnrBlSo8qbA5LFSIOvvvp0Ssj0xK6r4gEbGoycfD5FM=";
-  cargoHash = "sha256-H45uS3nvFV9sKkYGXbVrbNDYhwWbGov+S2dVOfosXGs=";
-  serviceCargoHash = "sha256-dwEXfK24lTT3HFtUZDOW9MdT1mQLlqWV/PxPnjEUrPA=";
+  version = "2.1.1-alpha.20270101153341.gd25cb3d";
+  rev = "d25cb3d1d175805de8436695c125eae23fbaec97";
+  commitDate = "2027-01-01T15:33:41Z";
+  srcHash = "sha256-X5Ib6mGI/TQZ0Sj6nuDOM4p1czgA5QZ5Oggz/V+zYU4=";
+  pnpmHash = "sha256-f/QRhUp94mKsnSTPeqalVJAMq3FM17m91vMFOGhwYkA=";
+  cargoHash = "sha256-XSOT50X9IEQgbQO+a25UBCY5pu8heMMveXhU1trgnuI=";
+  serviceCargoHash = "sha256-s4mdLfL9LKYZE1FqEMEsucj/Ccaz5TwqC+735lg+8eQ=";
 
   offlineJs = {
     "es-toolkit" = fetchurl {

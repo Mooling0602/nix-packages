@@ -15,7 +15,7 @@ connection and a Xiaomi MiMo account are required to use the app.
 
 ## Maintenance notes
 
-Current version: 26.1224.241122. When a newer version is available upstream, you
+Current version: 26.1231.312356. When a newer version is available upstream, you
 may wait for this package to be updated, or open an Issue to request it.
 
 When upstream releases a new version, update the `version` and `hash` in

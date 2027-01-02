@@ -4,7 +4,7 @@
 
 本包从 [Clash Nyanpasu 的 `pre-release` 标签](https://github.com/libnyanpasu/clash-nyanpasu/releases/tag/pre-release)对应的提交构建 Linux 夜间版，支持 `x86_64-linux` 和 `aarch64-linux`。更新时解析一次标签并固定完整提交和依赖哈希，不追踪分支，也不会在求值时查询 GitHub。
 
-当前版本：2.1.0-alpha.20261230235327.gc6ca5a8。
+当前版本：2.1.1-alpha.20270101153341.gd25cb3d。
 
 ## 使用
 

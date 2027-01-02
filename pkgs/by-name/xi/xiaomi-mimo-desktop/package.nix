@@ -45,7 +45,7 @@
 }:
 
 let
-  version = "26.1224.241122";
+  version = "26.1231.312356";
 
   # The unpacked upstream app, deliberately left unpatched: every binary in it
   # resolves its libraries against the FHS sandbox that `buildFHSEnv` below
@@ -61,7 +61,7 @@ let
     # same artifact, including its `.10001` filename suffix.
     src = fetchurl {
       url = "https://mimocode-cdn.xiaomimimo.com/mimocode/mimodesktop/XiaomiMiMo-${version}-x64.10001.deb";
-      hash = "sha256-HeF3uXcwnxUPrl3Qn1CgWOGmSMwlfnh87frnu7Pjb0c=";
+      hash = "sha256-2nWZv442jftmKBKSy+Kv6+mgme6ZzzlnNyc84iHnphA=";
     };
 
     # Prebuilt Electron tree; re-stripping it is pointless and risky.
